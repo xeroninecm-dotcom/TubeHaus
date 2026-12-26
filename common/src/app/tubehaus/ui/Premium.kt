@@ -519,7 +519,7 @@ fun PerksScreen(app: AppState) {
             item {
                 Column(
                     Modifier.fillMaxWidth().padding(top = 8.dp).clip(Round(20.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFF8E0E1F), Red, Color(0xFFFF6A3D))))
+                        .background(Color(0xFFB3261E))
                         .padding(22.dp),
                 ) {
                     Text(tr("Your benefits"), color = Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)

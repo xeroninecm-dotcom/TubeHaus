@@ -494,7 +494,7 @@ private fun DialTile(app: AppState, s: Song?, recent: List<Song>) {
             .tvClickable(shape) { if (s == null) app.playback.playSongs(list, 0, shuffled = true) else app.playback.playSongs(list, list.indexOf(s).coerceAtLeast(0)) },
     ) {
         if (s == null) Column(
-            Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Teal.copy(alpha = 0.45f), Red.copy(alpha = 0.3f)))).padding(12.dp),
+            Modifier.fillMaxSize().background(Teal).padding(12.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Icon(Sym.Shuffle.fill, null, Modifier.size(30.dp))
@@ -508,7 +508,7 @@ private fun DialTile(app: AppState, s: Song?, recent: List<Song>) {
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (app.playback.song?.id == s.id) Icon(Sym.Music.fill, null, Modifier.align(Alignment.TopEnd).padding(8.dp)
-                .size(26.dp).clip(CircleShape).background(Teal).padding(4.dp), tint = Color.Black)
+                .size(26.dp).clip(CircleShape).background(Teal).padding(4.dp), tint = OnEnhance)
         }
     }
 }

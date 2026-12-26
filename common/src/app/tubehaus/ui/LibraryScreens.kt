@@ -185,8 +185,8 @@ fun SubsScreen(app: AppState) {
                                 val ring = when {
                                     picked -> androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary)
                                     cid in fresh -> androidx.compose.ui.graphics.Brush.sweepGradient(listOf(
-                                        androidx.compose.ui.graphics.Color(0xFF19E3C2), androidx.compose.ui.graphics.Color(0xFF6FF7E3),
-                                        androidx.compose.ui.graphics.Color(0xFF0B8F80), androidx.compose.ui.graphics.Color(0xFF19E3C2)))
+                                        androidx.compose.ui.graphics.Color(0xFFFF1F1F), androidx.compose.ui.graphics.Color(0xFFFF8A80),
+                                        androidx.compose.ui.graphics.Color(0xFFB31414), androidx.compose.ui.graphics.Color(0xFFFF1F1F)))
                                     else -> null
                                 }
                                 // the new-upload ring turns slowly, as a story ring; picked, the picture gives a little bounce
@@ -496,7 +496,7 @@ private fun YouPage(app: AppState, lib: app.tubehaus.data.Library, downloads: St
             Row(Modifier.fillMaxWidth().clickable { app.go(Screen.Learned) }.padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(64.dp).clip(androidx.compose.foundation.shape.CircleShape)
-                    .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Teal, androidx.compose.ui.graphics.Color(0xFF0B8F80)))), contentAlignment = Alignment.Center) {
+                    .background(Teal), contentAlignment = Alignment.Center) {
                     Text((profile.ifEmpty { "ENHANCE" }).take(1).uppercase(), color = OnEnhance,
                         fontSize = 28.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 }
@@ -660,12 +660,11 @@ private fun RecapCard(app: AppState) {
     Row(
         Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp).fillMaxWidth().clip(shape)
             .background(c.surfaceContainer)
-            .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Teal.copy(alpha = 0.18f), androidx.compose.ui.graphics.Color.Transparent)))
             .tvClickable(shape) { app.go(Screen.Stats) }.padding(18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(52.dp).clip(androidx.compose.foundation.shape.CircleShape)
-            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Teal, androidx.compose.ui.graphics.Color(0xFF0B8F80)))), contentAlignment = Alignment.Center) {
+            .background(Teal), contentAlignment = Alignment.Center) {
             Icon(Sym.Insights.outline, null, Modifier.size(28.dp), tint = OnEnhance)
         }
         Column(Modifier.weight(1f).padding(start = 16.dp)) {

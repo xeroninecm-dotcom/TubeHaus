@@ -194,7 +194,7 @@ fun HomeScreen(app: AppState) {
     }
 }
 
-/** ENHANCE's own greeting at the top of Home: a turquoise brand mark, the hour and a short line. */
+/** ENHANCE's own greeting at the top of Home: a red brand mark, the hour and a short line. */
 @Composable
 private fun HomeGreeting() {
     val hello = when (app.tubehaus.engine.Sys.hour()) {
@@ -207,10 +207,10 @@ private fun HomeGreeting() {
     Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(6.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Teal))
-            Text("ENHANCE", color = Teal, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.8.sp,
+            Text("ENHANCE", color = Teal, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp,
                 modifier = Modifier.padding(start = 7.dp))
         }
-        Text(hello, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold,
+        Text(hello, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(top = 6.dp))
         Text(tr("Here's what's new for you"), style = MaterialTheme.typography.bodyMedium,
             color = c.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))

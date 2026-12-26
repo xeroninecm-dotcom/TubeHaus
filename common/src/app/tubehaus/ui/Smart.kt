@@ -212,13 +212,13 @@ fun SmartCard(app: AppState, v: Video) {
     val shape = Round(20.dp)
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).clip(shape)
-            .background(Brush.linearGradient(listOf(tint.copy(alpha = 0.20f), c.surfaceContainer, c.surfaceContainer)))
+            .background(c.surfaceContainer)
             .padding(16.dp),
     ) {
         Row(Modifier.clip(Round(10.dp)).clickable { open = !open }, verticalAlignment = Alignment.CenterVertically) {
             Icon(Sym.Psychology.outline, null, tint = tint, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text(tr("This video at a glance"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+            Text(tr("This video at a glance"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Text(if (open) tr("Less") else tr("More"), style = MaterialTheme.typography.labelMedium, color = tint)
         }
         Text(tr("Made on this device from the captions"), style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant,

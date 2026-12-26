@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ENHANCE app icon foreground: turquoise E with a white play triangle in the open side. -->
+<!-- ENHANCE app icon foreground: red E with a white play triangle in the open side. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
     <group android:scaleX="0.146" android:scaleY="0.146" android:translateX="13.41" android:translateY="16.62">
-        <path android:fillColor="#19E3C2" android:pathData="M132,104 H140 A28,28 0 0 1 168,132 V380 A28,28 0 0 1 140,408 H132 A28,28 0 0 1 104,380 V132 A28,28 0 0 1 132,104 Z" />
-        <path android:fillColor="#19E3C2" android:pathData="M132,104 H372 A28,28 0 0 1 400,132 V142 A28,28 0 0 1 372,170 H132 A28,28 0 0 1 104,142 V132 A28,28 0 0 1 132,104 Z" />
-        <path android:fillColor="#19E3C2" android:pathData="M132,223 H308 A28,28 0 0 1 336,251 V261 A28,28 0 0 1 308,289 H132 A28,28 0 0 1 104,261 V251 A28,28 0 0 1 132,223 Z" />
-        <path android:fillColor="#19E3C2" android:pathData="M132,342 H372 A28,28 0 0 1 400,370 V380 A28,28 0 0 1 372,408 H132 A28,28 0 0 1 104,380 V370 A28,28 0 0 1 132,342 Z" />
+        <path android:fillColor="#FF1F1F" android:pathData="M132,104 H140 A28,28 0 0 1 168,132 V380 A28,28 0 0 1 140,408 H132 A28,28 0 0 1 104,380 V132 A28,28 0 0 1 132,104 Z" />
+        <path android:fillColor="#FF1F1F" android:pathData="M132,104 H372 A28,28 0 0 1 400,132 V142 A28,28 0 0 1 372,170 H132 A28,28 0 0 1 104,142 V132 A28,28 0 0 1 132,104 Z" />
+        <path android:fillColor="#FF1F1F" android:pathData="M132,223 H308 A28,28 0 0 1 336,251 V261 A28,28 0 0 1 308,289 H132 A28,28 0 0 1 104,261 V251 A28,28 0 0 1 132,223 Z" />
+        <path android:fillColor="#FF1F1F" android:pathData="M132,342 H372 A28,28 0 0 1 400,370 V380 A28,28 0 0 1 372,408 H132 A28,28 0 0 1 104,380 V370 A28,28 0 0 1 132,342 Z" />
         <path android:fillColor="#FFFFFF" android:pathData="M344,190 L452,256 L344,322 Z" />
     </group>
 </vector>

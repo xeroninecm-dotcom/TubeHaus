@@ -19,51 +19,52 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// ENHANCE: a premium, dark-only look. Pure AMOLED black backgrounds, layered charcoal
-// surfaces, crisp white type and a single turquoise accent.
-val Red = Color(0xFFFF3D57)
-val Blue = Color(0xFF19E3C2)
-/** ENHANCE turquoise: the brand accent, selection colour and progress colour */
-val Teal = Color(0xFF19E3C2)
-/** brighter turquoise for highlighted text and links on black */
-val EnhanceTurquoiseBright = Color(0xFF6FF7E3)
-/** deepest turquoise used for text on turquoise fills */
-val OnEnhance = Color(0xFF00201B)
+// ENHANCE: a precise, dark-only Material 3 look. Pure black backgrounds, neutral gray
+// surfaces, crisp white type and one classic red accent. No tinted grays, no heavy gradients.
+val Red = Color(0xFFFF1F1F)
+/** kept for source compatibility: the accent is now ENHANCE red */
+val Blue = Red
+/** ENHANCE red: the brand accent, selection colour and progress colour */
+val Teal = Red
+/** lighter red for links and highlighted text on black */
+val EnhanceTurquoiseBright = Color(0xFFFF8A80)
+/** text and icons placed on a red fill */
+val OnEnhance = Color(0xFFFFFFFF)
 
-/** the accent of "you are here", switches that are on, and progress: always ENHANCE turquoise */
+/** the accent of "you are here", switches that are on, and progress: always ENHANCE red */
 val accent: Color
     @Composable @ReadOnlyComposable get() = Teal
 
-/** the colour of links in descriptions, comments and posts: a bright turquoise on black */
+/** the colour of links in descriptions, comments and posts: a light red on black */
 val linkBlue: Color
     @Composable @ReadOnlyComposable get() = EnhanceTurquoiseBright
 
-/** the soft turquoise behind the open tab and the chosen section */
+/** the soft red behind the open tab and the chosen section */
 val accentSoft: Color
     @Composable @ReadOnlyComposable get() = Teal.copy(alpha = 0.16f)
 
 /** kept for source compatibility with the old look selector; always the ENHANCE design */
 val LocalLook = androidx.compose.runtime.compositionLocalOf { 0 }
 
-// The ENHANCE palette. surfaceContainerLowest/background are true black so OLED pixels switch off;
-// the charcoal steps are close enough to read as layers, far enough apart to separate cards.
+// The ENHANCE palette. background/surface are true black so OLED pixels switch off;
+// the neutral gray steps separate cards without any colored cast.
 private val enhance = darkColorScheme(
     primary = Teal, onPrimary = OnEnhance,
-    primaryContainer = Color(0xFF0B3B35), onPrimaryContainer = Color(0xFFB9FFF2),
-    secondary = EnhanceTurquoiseBright, onSecondary = OnEnhance,
-    secondaryContainer = Color(0xFF103A34), onSecondaryContainer = Color(0xFFB9FFF2),
-    tertiary = Color(0xFF8CEDE0), onTertiary = OnEnhance,
-    background = Color(0xFF000000), onBackground = Color(0xFFF2F7F6),
-    surface = Color(0xFF000000), onSurface = Color(0xFFF2F7F6),
-    surfaceVariant = Color(0xFF121719), onSurfaceVariant = Color(0xFF93A5A1),
-    surfaceContainerLowest = Color(0xFF000000), surfaceContainerLow = Color(0xFF0A0D0E),
-    surfaceContainer = Color(0xFF101416), surfaceContainerHigh = Color(0xFF161C1E),
-    surfaceContainerHighest = Color(0xFF1E2628),
+    primaryContainer = Color(0xFF3D0A0A), onPrimaryContainer = Color(0xFFFFDAD6),
+    secondary = EnhanceTurquoiseBright, onSecondary = Color(0xFF3A0909),
+    secondaryContainer = Color(0xFF2E1414), onSecondaryContainer = Color(0xFFFFDAD6),
+    tertiary = Color(0xFFE7BDB8), onTertiary = Color(0xFF442A27),
+    background = Color(0xFF000000), onBackground = Color(0xFFF5F5F5),
+    surface = Color(0xFF000000), onSurface = Color(0xFFF5F5F5),
+    surfaceVariant = Color(0xFF141414), onSurfaceVariant = Color(0xFFA6A6A6),
+    surfaceContainerLowest = Color(0xFF000000), surfaceContainerLow = Color(0xFF0D0D0D),
+    surfaceContainer = Color(0xFF151515), surfaceContainerHigh = Color(0xFF1C1C1C),
+    surfaceContainerHighest = Color(0xFF242424),
     surfaceTint = Teal,
-    outline = Color(0xFF232E30), outlineVariant = Color(0xFF1A2224),
-    inverseSurface = Color(0xFFE6EEEC), inverseOnSurface = Color(0xFF0A0D0E),
-    inversePrimary = Color(0xFF008C7A),
-    error = Color(0xFFFF5A6A), onError = Color(0xFF2A0005),
+    outline = Color(0xFF2E2E2E), outlineVariant = Color(0xFF232323),
+    inverseSurface = Color(0xFFEDEDED), inverseOnSurface = Color(0xFF121212),
+    inversePrimary = Color(0xFF9E1C1C),
+    error = Color(0xFFFF6B6B), onError = Color(0xFF330000),
     scrim = Color(0xFF000000),
 )
 
@@ -73,12 +74,12 @@ private fun type(f: FontFamily?): Typography {
     fun TextStyle.f() = if (f != null) copy(fontFamily = f) else this
     return Typography(
         displayLarge = d.displayLarge.f(), displayMedium = d.displayMedium.f(), displaySmall = d.displaySmall.f(),
-        headlineLarge = d.headlineLarge.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.7).sp).f(),
-        headlineMedium = d.headlineMedium.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.6).sp).f(),
-        headlineSmall = d.headlineSmall.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.4).sp).f(),
-        titleLarge = TextStyle(fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 28.sp, letterSpacing = (-0.45).sp).f(),
-        titleMedium = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp, letterSpacing = (-0.1).sp).f(),
-        titleSmall = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp, letterSpacing = (-0.1).sp).f(),
+        headlineLarge = d.headlineLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp).f(),
+        headlineMedium = d.headlineMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp).f(),
+        headlineSmall = d.headlineSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp).f(),
+        titleLarge = TextStyle(fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp, letterSpacing = (-0.2).sp).f(),
+        titleMedium = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp).f(),
+        titleSmall = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp).f(),
         bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 23.sp).f(),
         bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp).f(),
         bodySmall = TextStyle(fontSize = 13.sp, lineHeight = 18.sp).f(),
@@ -103,13 +104,13 @@ fun Round(topStart: Dp = 0.dp, topEnd: Dp = 0.dp, bottomEnd: Dp = 0.dp, bottomSt
     return RoundedCornerShape(topStart * k, topEnd * k, bottomEnd * k, bottomStart * k)
 }
 
-/** generous rounding: controls 14, cards 20, sheets and dialogs 28 */
+/** restrained Material 3 rounding: controls 10, cards 16, sheets and dialogs 24 */
 private fun shapes() = Shapes(
-    extraSmall = Round(14.dp),
-    small = Round(16.dp),
-    medium = Round(20.dp),
-    large = Round(28.dp),
-    extraLarge = Round(32.dp),
+    extraSmall = Round(10.dp),
+    small = Round(12.dp),
+    medium = Round(16.dp),
+    large = Round(22.dp),
+    extraLarge = Round(28.dp),
 )
 
 /**
@@ -117,9 +118,9 @@ private fun shapes() = Shapes(
  * pages, long for big surfaces. Pages arrive on the emphasized curve: quick out, a soft landing.
  */
 object Motion {
-    const val SHORT = 150
-    const val MEDIUM = 250
-    const val LONG = 350
+    const val SHORT = 120
+    const val MEDIUM = 200
+    const val LONG = 300
     val standard = CubicBezierEasing(0.2f, 0f, 0f, 1f)
     val emphasizedIn = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
     val emphasizedOut = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)

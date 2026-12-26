@@ -20,7 +20,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.zIndex
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -54,7 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * The ENHANCE mark: a geometric turquoise "E" with a white play triangle in its open side.
+ * The ENHANCE mark: a clean red "E" with a white play triangle in its open side.
  * Kept under the old function name so every screen that draws the logo gets the new mark.
  */
 @Composable
@@ -69,7 +68,7 @@ fun HouseMark(modifier: Modifier = Modifier) {
             translate(ox, oy)
             scale(s, s, pivot = Offset.Zero)
         }) {
-            val e = Color(0xFF19E3C2)
+            val e = Color(0xFFFF1F1F)
             val r = CornerRadius(30f)
             drawRoundRect(e, topLeft = Offset(104f, 104f), size = Size(64f, 304f), cornerRadius = r)
             drawRoundRect(e, topLeft = Offset(104f, 104f), size = Size(296f, 66f), cornerRadius = r)
@@ -96,7 +95,6 @@ internal fun OpeningIntro(app: AppState) {
     val mark = remember { Animatable(0f) }
     val slide = remember { Animatable(0f) }
     val letters = remember { List(word.length) { Animatable(0f) } }
-    val glow = remember { Animatable(0f) }
     val zoom = remember { Animatable(0f) }
     var gone by remember { mutableStateOf(false) }
     var wordW by remember { mutableStateOf(0f) }
@@ -106,7 +104,6 @@ internal fun OpeningIntro(app: AppState) {
             mark.snapTo(1f); slide.snapTo(1f); letters.forEach { it.snapTo(1f) }
             delay(400); zoom.animateTo(1f, tween(250))
         } else {
-            launch { glow.animateTo(1f, tween(700, easing = Motion.out)) }
             mark.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 260f))
             // the house steps aside while the letters come out from behind it, one after another
             launch { slide.animateTo(1f, tween(520, easing = Motion.emphasizedIn)) }
@@ -121,16 +118,12 @@ internal fun OpeningIntro(app: AppState) {
     }
     if (gone) return
     val c = MaterialTheme.colorScheme
-    val accent = Color(0xFF19E3C2)
     Box(
         Modifier.fillMaxSize().graphicsLayer { alpha = (1f - zoom.value * 1.25f).coerceIn(0f, 1f) }.background(c.background)
             // nothing under it takes a tap while it shows
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } },
         contentAlignment = Alignment.Center,
     ) {
-        // the soft light behind the mark, swelling as it lands
-        Box(Modifier.size(320.dp).graphicsLayer { val k = 0.5f + 0.7f * glow.value + 2.5f * zoom.value; scaleX = k; scaleY = k; alpha = glow.value * 0.55f }
-            .background(Brush.radialGradient(listOf(accent.copy(alpha = 0.35f), Color.Transparent))))
         Row(
             Modifier.graphicsLayer {
                 // centred on the house alone at first, on the whole name once it is out; then the rush forward
@@ -161,12 +154,12 @@ internal fun OpeningIntro(app: AppState) {
 fun Logo(modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         val tile = Round(9.dp)
-        Box(Modifier.size(30.dp).clip(tile).background(Color(0xFF0A0D0E))
-            .border(1.dp, Teal.copy(alpha = 0.35f), tile), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(30.dp).clip(tile).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .border(1.dp, Teal.copy(alpha = 0.5f), tile), contentAlignment = Alignment.Center) {
             HouseMark(Modifier.size(width = 22.dp, height = 20.dp))
         }
         Spacer(Modifier.width(8.dp))
-        Text("ENHANCE", fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, letterSpacing = 1.7.sp,
+        Text("ENHANCE", fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = 1.2.sp,
             color = MaterialTheme.colorScheme.onSurface)
     }
 }

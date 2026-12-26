@@ -175,7 +175,7 @@ fun Modifier.tvClickable(shape: Shape = Round(12.dp), onLongClick: (() -> Unit)?
 @Composable
 fun Chip(selected: Boolean, onClick: () -> Unit, label: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
     val c = MaterialTheme.colorScheme
-    // ENHANCE chips: soft pills, the chosen one filled with turquoise
+    // ENHANCE chips: soft pills, the chosen one filled with red
     val tvChip = LocalPlatform.current.tv
     val shape = Round(50)
     // the colours turn over smoothly when it is chosen

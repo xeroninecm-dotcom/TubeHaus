@@ -303,11 +303,12 @@ fun NowPlayingScreen(app: AppState) {
     }
 }
 
-/** the page's colour: the cover's own, fading down into the background (Spotify's player) */
+/** the page's colour: a quiet tint of the cover at the top, easing into the black background */
 @Composable
 private fun NowBackdrop(tone: Color) {
     val bg = MaterialTheme.colorScheme.background
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to tone, 0.55f to androidx.compose.ui.graphics.lerp(tone, bg, 0.55f), 1f to bg)))
+    val top = androidx.compose.ui.graphics.lerp(tone, bg, 0.3f)
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to top, 0.5f to androidx.compose.ui.graphics.lerp(top, bg, 0.7f), 1f to bg)))
 }
 
 /** the top of the opened lyrics or queue: down puts them away; the song in the middle */

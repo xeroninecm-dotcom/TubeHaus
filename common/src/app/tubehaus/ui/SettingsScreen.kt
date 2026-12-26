@@ -278,7 +278,7 @@ private fun CatCard(icon: Symbol, title: String, sub: String, onClick: () -> Uni
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(42.dp).clip(Round(12.dp)).background(Teal.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-            Icon(icon.outline, null, Modifier.size(24.dp), tint = if (c.background.luminance() < 0.5f) Teal else Color(0xFF0F766E))
+            Icon(icon.outline, null, Modifier.size(24.dp), tint = if (c.background.luminance() < 0.5f) Teal else Color(0xFFB3261E))
         }
         Column(Modifier.weight(1f).padding(start = 14.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)

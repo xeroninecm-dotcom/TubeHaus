@@ -445,10 +445,10 @@ internal fun Shell(app: AppState) {
     }
     Box(Modifier.fillMaxSize().onSizeChanged { shellWidth = with(dens) { it.width.toDp() } }) {
     Scaffold(
-        // Now playing draws its own full-bleed backdrop behind both system bars. Without this,
-        // the Scaffold's default content insets pad the page below the status bar, leaving a
-        // black strip at the top (and behind the navigation bar).
-        contentWindowInsets = if (cur is Screen.NowPlaying) androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0)
+        // Full-bleed pages draw their own backdrop behind both system bars. Without this, the
+        // Scaffold's default content insets pad them below the status bar and above the
+        // navigation bar, which leaves a separate dark strip at the screen edges.
+        contentWindowInsets = if (cur is Screen.NowPlaying || cur is Screen.Shorts) androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0)
             else androidx.compose.material3.ScaffoldDefaults.contentWindowInsets,
         topBar = { if (showTop) Box(Modifier.clipToBounds().layout { m, c ->
             val p = m.measure(c)
@@ -693,19 +693,20 @@ private fun PhoneBar(app: AppState, root: Screen?) {
     val m3 = !apple && barSet.phoneBar == "m3"
     // YouTube's own bar: flat on the page's colour, a hairline above, no pill (Settings → Tab bar, or the YouTube design)
     val yt = barSet.phoneBar == "yt" || (barSet.phoneBar == "" && LocalLook.current == 4)
-    Column(if (yt) Modifier.fillMaxWidth().background(c.background).drawBehind {
-            drawLine(c.outlineVariant.copy(alpha = 0.5f), Offset(0f, 0f), Offset(size.width, 0f), 1f)
-        }.windowInsetsPadding(NavigationBarDefaults.windowInsets)
-        else if (m3) Modifier.fillMaxWidth().background(c.surfaceContainer).windowInsetsPadding(NavigationBarDefaults.windowInsets)
-        else Modifier.fillMaxWidth().windowInsetsPadding(NavigationBarDefaults.windowInsets).padding(start = BAR_SIDE, end = BAR_SIDE, top = 4.dp, bottom = 8.dp)) {
+    // The app background is painted behind the system navigation area, while the system bar
+    // itself stays transparent. No opaque full-width strip or top line separates the bar from
+    // the page. The default bar is a clean floating capsule with the active tab in a soft pill.
+    Column(if (yt) Modifier.fillMaxWidth().background(c.background).windowInsetsPadding(NavigationBarDefaults.windowInsets)
+        else if (m3) Modifier.fillMaxWidth().background(c.background).windowInsetsPadding(NavigationBarDefaults.windowInsets).padding(horizontal = 6.dp)
+        else Modifier.fillMaxWidth().background(c.background).windowInsetsPadding(NavigationBarDefaults.windowInsets)
+            .padding(start = BAR_SIDE, end = BAR_SIDE, top = 6.dp, bottom = 6.dp)) {
         CompositionLocalProvider(LocalM3Bar provides m3, LocalYtBar provides yt) {
         Box(
             if (yt) Modifier.fillMaxWidth().height(54.dp)
-            else if (m3) Modifier.fillMaxWidth().height(80.dp).padding(horizontal = 4.dp)
-            else Modifier.fillMaxWidth().height(if (apple) 58.dp else 62.dp)
-                .shadow(12.dp, shape, ambientColor = Color.Black.copy(alpha = 0.45f), spotColor = Color.Black.copy(alpha = 0.45f))
-                .clip(shape).background(c.surfaceContainerHigh.copy(alpha = 0.94f))
-                .border(1.dp, c.primary.copy(alpha = 0.16f), shape)
+            else if (m3) Modifier.fillMaxWidth().height(68.dp)
+            else Modifier.fillMaxWidth().height(if (apple) 58.dp else 60.dp)
+                .shadow(8.dp, shape, ambientColor = Color.Black.copy(alpha = 0.32f), spotColor = Color.Black.copy(alpha = 0.32f))
+                .clip(shape).background(c.surfaceContainerHigh.copy(alpha = 0.96f))
                 .padding(horizontal = 4.dp),
         ) {
             // opening up slides the pages in from the right over the tabs; the back button slides them out again

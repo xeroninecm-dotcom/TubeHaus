@@ -204,7 +204,7 @@ internal fun MiniPlayer(app: AppState) {
         }
         // a card floating over the tabs, as the video's mini player; a song's in its cover's colour.
         // The YouTube design: flat and full width, resting on the tab bar as in YouTube's app
-        .let { m -> if (ytMini) m else m.padding(start = 8.dp, end = 8.dp, bottom = 6.dp).shadow(8.dp, Round(20.dp)).clip(Round(20.dp)) }
+        .let { m -> if (ytMini) m else m.padding(start = BAR_SIDE, end = BAR_SIDE, bottom = 6.dp).shadow(8.dp, Round(20.dp)).clip(Round(20.dp)) }
         .background(if (song != null) tone else if (ytMini) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerHigh)) {
       CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides (if (song != null) Color.White else androidx.compose.material3.LocalContentColor.current)) {
         Row(

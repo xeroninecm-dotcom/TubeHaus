@@ -153,13 +153,12 @@ internal fun OpeningIntro(app: AppState) {
 @Composable
 fun Logo(modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        val tile = Round(9.dp)
-        Box(Modifier.size(30.dp).clip(tile).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .border(1.dp, Teal.copy(alpha = 0.5f), tile), contentAlignment = Alignment.Center) {
-            HouseMark(Modifier.size(width = 22.dp, height = 20.dp))
+        // Minimal header mark: the red E and play triangle on the app background, no tile or border.
+        Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+            HouseMark(Modifier.size(width = 24.dp, height = 22.dp))
         }
-        Spacer(Modifier.width(8.dp))
-        Text("ENHANCE", fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = 1.2.sp,
+        Spacer(Modifier.width(6.dp))
+        Text("ENHANCE", fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = 0.8.sp,
             color = MaterialTheme.colorScheme.onSurface)
     }
 }

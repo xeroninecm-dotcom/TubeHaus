@@ -140,7 +140,9 @@ fun HomeScreen(app: AppState) {
             if (app.store.people.value.current != person) return
             if (!more) HomeCache.items.clear()
             val before = HomeCache.items.size
-            HomeCache.items.addAll(got.filter { g -> HomeCache.items.none { it.id == g.id } })
+            // one pass with a set: no repeated scan of the whole list and no duplicate cards
+            val have = HomeCache.items.mapTo(HashSet()) { it.id }
+            HomeCache.items.addAll(got.filter { have.add(it.id) })
             // a focused Home ran out of what's close to you: say so, Discover is the way further
             if (more && HomeCache.items.size == before && app.store.settings.value.homeFocused && !app.discover && !app.newToYou)
                 app.toast(tr("That's everything close to what you watch. Discover has more"))

@@ -75,31 +75,32 @@ fun VideoCard(v: Video, app: AppState, queue: List<Video> = emptyList(), earlier
     if (!app.kidsAllow(v.channelId)) return
     val calm = app.store.settings.value.calm
     val menu = remember { mutableStateOf(false) }
-    // as the web app 1.0 draws them: a rounded picture (on a phone inside the page's 12dp margin,
-    // one video per row), the avatar lined up with its edge, a bold title, the rows well apart
+    // Modern streaming card: the picture is the card. No extra box, border or inner padding around
+    // it, so videos sit tighter and the scroll stays light. The whole card opens the video.
     val phone = LocalCompact.current
     val c = MaterialTheme.colorScheme
-    val shape = Round(22.dp)
-    Column(Modifier.fillMaxWidth().padding(horizontal = if (phone) 12.dp else 6.dp, vertical = 4.dp)) {
-        Column(Modifier.fillMaxWidth().clip(shape).background(c.surfaceContainerLow)
-            .border(1.dp, c.outlineVariant.copy(alpha = 0.65f), shape)
-            .warmOnPress(app, v).tvClickable(shape, onLongClick = { menu.value = true }) { app.watch(v, queue, before = earlier) }
-            .padding(8.dp)) {
-            if (!app.store.settings.value.hideThumbs) Thumb(v, app, Modifier.fillMaxWidth(), rounded = 16)
-            Row(Modifier.padding(top = 10.dp, start = 4.dp, end = 0.dp, bottom = 4.dp)) {
-                if (v.channelId.isNotEmpty()) {
-                    Avatar(channelAvatar(app, v.channelId, v.avatar), 38,
-                        Modifier.notOnTv().clickable { app.go(Screen.Channel(v.channelId, v.author)) })
-                    Spacer(Modifier.width(12.dp))
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(titleOf(v, app), fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(v.details(app, calm), style = MaterialTheme.typography.bodySmall,
-                        color = c.onSurfaceVariant,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
-                }
-                VideoMenu(v, app, openState = menu)
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = if (phone) 12.dp else 6.dp, vertical = 6.dp)
+            .warmOnPress(app, v).tvClickable(Round(18.dp), onLongClick = { menu.value = true }) { app.watch(v, queue, before = earlier) },
+    ) {
+        if (!app.store.settings.value.hideThumbs) Thumb(v, app, Modifier.fillMaxWidth(), rounded = 18)
+        Row(
+            Modifier.fillMaxWidth().padding(top = 10.dp, start = 2.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            if (v.channelId.isNotEmpty()) {
+                Avatar(channelAvatar(app, v.channelId, v.avatar), 36,
+                    Modifier.notOnTv().clickable { app.go(Screen.Channel(v.channelId, v.author)) })
+                Spacer(Modifier.width(10.dp))
             }
+            Column(Modifier.weight(1f)) {
+                Text(titleOf(v, app), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(v.details(app, calm), style = MaterialTheme.typography.bodySmall,
+                    color = c.onSurfaceVariant,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+            }
+            VideoMenu(v, app, openState = menu)
         }
     }
 }
@@ -114,16 +115,16 @@ fun VideoRow(v: Video, app: AppState, queue: List<Video> = emptyList(), earlier:
     // a narrow column (a small window, a split screen): the picture gives way so the title stays readable
     androidx.compose.foundation.layout.BoxWithConstraints { val tw = minOf(thumbWidth, maxWidth * 0.42f)
     Row(
-        Modifier.fillMaxWidth().let { if (onClick == null) it.warmOnPress(app, v) else it }.tvClickable(Round(16.dp), onLongClick = { menu.value = true }) { if (onClick != null) onClick() else app.watch(v, queue, before = earlier) }.padding(horizontal = 12.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().let { if (onClick == null) it.warmOnPress(app, v) else it }.tvClickable(Round(16.dp), onLongClick = { menu.value = true }) { if (onClick != null) onClick() else app.watch(v, queue, before = earlier) }.padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         // big: YouTube's search results on a computer, a large picture and a larger title beside it
-        if (!app.store.settings.value.hideThumbs) Thumb(v, app, Modifier.width(tw), rounded = if (big) 20 else 14)
-        Column(Modifier.weight(1f).padding(start = if (big) 16.dp else 12.dp, top = 2.dp)) {
+        if (!app.store.settings.value.hideThumbs) Thumb(v, app, Modifier.width(tw), rounded = if (big) 20 else 12)
+        Column(Modifier.weight(1f).padding(start = if (big) 16.dp else 12.dp, top = 1.dp)) {
             val title = titleOf(v, app)
             if (big) Text(title, fontSize = 18.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             else Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(v.details(app, calm), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
         }
         VideoMenu(v, app, extra, openState = menu)
     }

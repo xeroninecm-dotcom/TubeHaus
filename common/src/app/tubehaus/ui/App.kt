@@ -445,6 +445,11 @@ internal fun Shell(app: AppState) {
     }
     Box(Modifier.fillMaxSize().onSizeChanged { shellWidth = with(dens) { it.width.toDp() } }) {
     Scaffold(
+        // Now playing draws its own full-bleed backdrop behind both system bars. Without this,
+        // the Scaffold's default content insets pad the page below the status bar, leaving a
+        // black strip at the top (and behind the navigation bar).
+        contentWindowInsets = if (cur is Screen.NowPlaying) androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0)
+            else androidx.compose.material3.ScaffoldDefaults.contentWindowInsets,
         topBar = { if (showTop) Box(Modifier.clipToBounds().layout { m, c ->
             val p = m.measure(c)
             topScroll.state.heightOffsetLimit = -p.height.toFloat()

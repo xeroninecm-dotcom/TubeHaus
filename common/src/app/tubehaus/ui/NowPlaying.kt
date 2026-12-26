@@ -1,6 +1,10 @@
 package app.tubehaus.ui
 
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.unit.sp
 import app.tubehaus.engine.Sys
@@ -126,7 +130,7 @@ fun NowPlayingScreen(app: AppState) {
     val pb = app.playback
     val s = pb.song
     if (s == null) {
-        Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Empty(tr("Nothing is playing"))
             Button(onClick = { app.go(Screen.Music) }) { Text(tr("Music")) }
         }
@@ -142,6 +146,9 @@ fun NowPlayingScreen(app: AppState) {
     val c = MaterialTheme.colorScheme
     val scope = rememberQuietScope()
     val d = LocalDensity.current
+    // the room the system navigation bar takes (gesture pill or three buttons): controls stay above it,
+    // while the backdrop is still drawn behind it to the screen edge
+    val navDp = with(d) { WindowInsets.navigationBars.getBottom(this).toDp() }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val fling = with(d) { 900.dp.toPx() }
     // pulled down: the page follows the finger and leaves past a fifth of the screen (or flung)
@@ -240,7 +247,7 @@ fun NowPlayingScreen(app: AppState) {
             val viewH = maxHeight
             if (wide) Column(Modifier.fillMaxSize()) {
                 NowTop(app, s, pullDown)
-                Row(Modifier.fillMaxSize().padding(start = 40.dp, end = 40.dp, bottom = 32.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(48.dp)) {
+                Row(Modifier.fillMaxSize().navigationBarsPadding().padding(start = 40.dp, end = 40.dp, bottom = 32.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(48.dp)) {
                     Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) { SongPanel(app, s, big = true, cover = coverDrag.then(coverLook), peek = peek) }
                     Column(Modifier.weight(1f).widthIn(max = 470.dp).fillMaxHeight().clip(Round(28.dp))
                         .background(c.background.copy(alpha = 0.55f)).padding(8.dp)) {
@@ -259,7 +266,8 @@ fun NowPlayingScreen(app: AppState) {
                     }, label = "now") { open ->
                     if (!open) Box(Modifier.fillMaxSize()) {
                         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
-                            Column(Modifier.fillMaxWidth().height(viewH)) {
+                            // the first page fills the screen between the status bar and the navigation bar
+                            Column(Modifier.fillMaxWidth().height(viewH - navDp)) {
                                 NowTop(app, s, pullDown)
                                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                                     SongPanel(app, s, big = true, cover = coverDrag.then(coverLook), peek = peek, phone = true,
@@ -267,6 +275,8 @@ fun NowPlayingScreen(app: AppState) {
                                 }
                             }
                             NowCards(app, s, tone, onLyrics = { tab = 1; panel = true }, onQueue = { tab = 0; panel = true })
+                            // keeps the end of the cards above the navigation bar when scrolled down
+                            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                         }
                         // scrolled down to the cards: the song stays in a bar at the top
                         val past = with(d) { viewH.toPx() } * 0.8f
@@ -275,7 +285,7 @@ fun NowPlayingScreen(app: AppState) {
                             exit = androidx.compose.animation.fadeOut(tween(Motion.SHORT)) + androidx.compose.animation.slideOutVertically(tween(Motion.SHORT)) { -it }) {
                             NowStickyBar(app, s, tone) { scope.launch { scroll.animateScrollTo(0) } }
                         }
-                    } else Column(Modifier.fillMaxSize().then(if (tab == 1) Modifier.background(tone) else Modifier).navigationBarsPadding()) {
+                    } else Column(Modifier.fillMaxSize().then(if (tab == 1) Modifier.background(tone) else Modifier).statusBarsPadding().navigationBarsPadding()) {
                         PanelTop(app, s) { panel = false }
                         Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp)) { if (tab == 0) QueuePanel(app) else LyricsPanel(app, s, tone) }
                         // the lyrics opened up: the seek bar and the play button stay under them
@@ -318,7 +328,7 @@ private fun PanelTop(app: AppState, s: Song, close: () -> Unit) {
 private fun NowStickyBar(app: AppState, s: Song, tone: Color, up: () -> Unit) {
     val st by app.player.state.calmState()
     val liked = rememberSongLiked(app, s.id)
-    Column(Modifier.fillMaxWidth().background(tone).clickable(onClick = up)) {
+    Column(Modifier.fillMaxWidth().background(tone).clickable(onClick = up).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(s.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -483,7 +493,7 @@ fun rememberCoverTone(s: Song?): Color {
 private fun NowTop(app: AppState, s: Song, drag: Modifier) {
     val pb = app.playback
     var more by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().then(drag).padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().then(drag).statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { app.back(hooks = false) }) { Icon(Sym.KeyboardArrowDown.fill, tr("Close")) }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(tr("Now playing"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -5,7 +5,6 @@
         <item name="android:windowSplashScreenBackground">@android:color/black</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_mark</item>
         <item name="android:windowSplashScreenIconBackgroundColor">@android:color/black</item>
-        <item name="android:postSplashScreenTheme">@style/Theme.Enhance</item>
         <item name="android:windowSplashScreenAnimationDuration">300</item>
     </style>
 </resources>

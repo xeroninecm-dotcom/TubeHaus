@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Build TubeHaus APK
+    name: Build ENHANCE APK
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -42,7 +42,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TubeHaus-Android-APK
+          name: ENHANCE-Android-APK
           path: android/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14

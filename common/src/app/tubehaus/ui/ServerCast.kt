@@ -42,11 +42,11 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** a screen waiting on the TubeHaus server for videos sent to it: an app, or the web version in a browser */
+/** a screen waiting on the ENHANCE server for videos sent to it: an app, or the web version in a browser */
 data class ServerScreen(val id: String, val name: String, val tv: Boolean, val mine: Boolean = true)
 
 /**
- * Send to TV through your own TubeHaus server: the relay the web version already uses (/api/p/yt/cast/...).
+ * Send to TV through your own ENHANCE server: the relay the web version already uses (/api/p/yt/cast/...).
  * A device connected to a server waits there for commands (a long poll), and another device signed in
  * to the same account sends it a video. Unlike Nearby devices it needs no broadcast on the Wi-Fi, so it
  * also works from the iPhone and iPad, across networks (a VPN such as Tailscale), and between the apps
@@ -166,7 +166,7 @@ class ServerCast(private val app: AppState) {
                 val id = s.at("id").str ?: return@mapNotNull null
                 // only the screens that can be driven from here (the apps: "remote"); an older server doesn't say it
                 if (id == me || !s.at("remote").bool) null
-                else ServerScreen(id, s.at("name").str ?: "TubeHaus", s.at("tv").bool, s.at("mine").bool)
+                else ServerScreen(id, s.at("name").str ?: "ENHANCE", s.at("tv").bool, s.at("mine").bool)
             }.sortedWith(compareByDescending<ServerScreen> { it.mine }.thenByDescending { it.tv })
         } catch (e: CancellationException) {
             throw e
@@ -214,7 +214,7 @@ fun ServerScreenRows(app: AppState, pick: (ServerScreen) -> Unit) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(d.name, style = MaterialTheme.typography.titleSmall)
-                Text(tr(if (d.mine) "Through your TubeHaus server" else "Another account, through your TubeHaus server"), style = MaterialTheme.typography.labelSmall,
+                Text(tr(if (d.mine) "Through your ENHANCE server" else "Another account, through your ENHANCE server"), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -222,8 +222,8 @@ fun ServerScreenRows(app: AppState, pick: (ServerScreen) -> Unit) {
 }
 
 /**
- * The TubeHaus app (or the web version) on another screen, driven from here like a Chromecast: this
- * device's player controls, seek bar, queue and next video steer it through the TubeHaus server, and
+ * The ENHANCE app (or the web version) on another screen, driven from here like a Chromecast: this
+ * device's player controls, seek bar, queue and next video steer it through the ENHANCE server, and
  * what it plays comes back every couple of seconds (ServerCast.report on that side).
  */
 class ServerLink(private val app: AppState, private val screen: ServerScreen) : CastLink {
@@ -256,7 +256,7 @@ class ServerLink(private val app: AppState, private val screen: ServerScreen) : 
             } catch (e: Exception) {
                 // gone from the server (closed there, or another account took it back): give up after a while
                 misses += if (e is HttpError && e.code == 404) 3 else 1
-                if (misses >= 15 && !left) { lost.value = "TubeHaus was closed there"; return@launch }
+                if (misses >= 15 && !left) { lost.value = "ENHANCE was closed there"; return@launch }
                 continue
             }
             misses = 0
@@ -341,6 +341,6 @@ class ServerLink(private val app: AppState, private val screen: ServerScreen) : 
     override fun View(modifier: Modifier) = CastingView(device, modifier)
 
     companion object {
-        fun deviceOf(s: ServerScreen) = CastDevice(s.id, s.name, if (s.mine) "TubeHaus" else tr("Another account"), "", 0)
+        fun deviceOf(s: ServerScreen) = CastDevice(s.id, s.name, if (s.mine) "ENHANCE" else tr("Another account"), "", 0)
     }
 }

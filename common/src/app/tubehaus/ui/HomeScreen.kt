@@ -39,8 +39,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.tubehaus.engine.Item
 import app.tubehaus.engine.Video
 import app.tubehaus.data.storeJson
@@ -178,6 +180,7 @@ fun HomeScreen(app: AppState) {
                 if (app.discover) HomeNote(Sym.Explore, tr("Videos from topics you don't usually watch. Your likes aren't used here."))
                 else if (app.newToYou) HomeNote(Sym.Sparkle, tr("Only channels you aren't subscribed to, and nothing you've watched."))
                 else {
+                    HomeGreeting()
                     if (app.store.settings.state.collectAsState().value.homeFocused) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(tr("Focused: only what's close to what you watch"), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
@@ -188,6 +191,29 @@ fun HomeScreen(app: AppState) {
                 NearbyBanner(app)
             },
         )
+    }
+}
+
+/** ENHANCE's own greeting at the top of Home: a turquoise brand mark, the hour and a short line. */
+@Composable
+private fun HomeGreeting() {
+    val hello = when (app.tubehaus.engine.Sys.hour()) {
+        in 5..10 -> tr("Good morning")
+        in 11..16 -> tr("Good afternoon")
+        in 17..21 -> tr("Good evening")
+        else -> tr("Still up?")
+    }
+    val c = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(6.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Teal))
+            Text("ENHANCE", color = Teal, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.8.sp,
+                modifier = Modifier.padding(start = 7.dp))
+        }
+        Text(hello, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.padding(top = 6.dp))
+        Text(tr("Here's what's new for you"), style = MaterialTheme.typography.bodyMedium,
+            color = c.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
     }
 }
 
@@ -396,7 +422,7 @@ fun Welcome(app: AppState) {
                 "NewPipe" to tr("Subscriptions → ⋮ → Export to → File"),
                 "FreeTube" to tr("Settings → Data settings → Export subscriptions"),
                 "Invidious" to tr("Settings → Import/Export → Export subscriptions"),
-                "TubeHaus · OPML" to tr("a TubeHaus backup, or any feed reader's OPML"),
+                "ENHANCE · OPML" to tr("a ENHANCE backup, or any feed reader's OPML"),
             )) {
                 Column(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp)

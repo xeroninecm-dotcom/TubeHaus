@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -77,23 +78,28 @@ fun VideoCard(v: Video, app: AppState, queue: List<Video> = emptyList(), earlier
     // as the web app 1.0 draws them: a rounded picture (on a phone inside the page's 12dp margin,
     // one video per row), the avatar lined up with its edge, a bold title, the rows well apart
     val phone = LocalCompact.current
-    val bleed = false
-    Column(Modifier.fillMaxWidth().padding(horizontal = if (phone && !bleed) 12.dp else 0.dp)
-        .warmOnPress(app, v).tvClickable(Round(if (bleed) 0.dp else 18.dp), onLongClick = { menu.value = true }) { app.watch(v, queue, before = earlier) }.padding(bottom = if (bleed) 20.dp else if (phone) 22.dp else 32.dp)) {
-        if (!app.store.settings.value.hideThumbs) Thumb(v, app, Modifier.fillMaxWidth(), rounded = if (bleed) 0 else 16)
-        Row(Modifier.padding(top = if (phone) 10.dp else 12.dp, start = if (bleed) 12.dp else 0.dp, end = if (bleed) 4.dp else 0.dp)) {
-            if (v.channelId.isNotEmpty()) {
-                Avatar(channelAvatar(app, v.channelId, v.avatar), 38,
-                    Modifier.notOnTv().clickable { app.go(Screen.Channel(v.channelId, v.author)) })
-                Spacer(Modifier.width(12.dp))
+    val c = MaterialTheme.colorScheme
+    val shape = Round(22.dp)
+    Column(Modifier.fillMaxWidth().padding(horizontal = if (phone) 12.dp else 6.dp, vertical = 4.dp)) {
+        Column(Modifier.fillMaxWidth().clip(shape).background(c.surfaceContainerLow)
+            .border(1.dp, c.outlineVariant.copy(alpha = 0.65f), shape)
+            .warmOnPress(app, v).tvClickable(shape, onLongClick = { menu.value = true }) { app.watch(v, queue, before = earlier) }
+            .padding(8.dp)) {
+            if (!app.store.settings.value.hideThumbs) Thumb(v, app, Modifier.fillMaxWidth(), rounded = 16)
+            Row(Modifier.padding(top = 10.dp, start = 4.dp, end = 0.dp, bottom = 4.dp)) {
+                if (v.channelId.isNotEmpty()) {
+                    Avatar(channelAvatar(app, v.channelId, v.avatar), 38,
+                        Modifier.notOnTv().clickable { app.go(Screen.Channel(v.channelId, v.author)) })
+                    Spacer(Modifier.width(12.dp))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(titleOf(v, app), fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(v.details(app, calm), style = MaterialTheme.typography.bodySmall,
+                        color = c.onSurfaceVariant,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
+                }
+                VideoMenu(v, app, openState = menu)
             }
-            Column(Modifier.weight(1f)) {
-                Text(titleOf(v, app), fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(v.details(app, calm), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
-            }
-            VideoMenu(v, app, openState = menu)
         }
     }
 }
@@ -249,7 +255,7 @@ fun SubscribeButton(cid: String, name: String, thumb: String, app: AppState) {
     }
 }
 
-/** Design 3 (TubeHaus 1.5): an opaque rounded box with the channel's picture; a plain card on a phone */
+/** Design 3 (ENHANCE 1.5): an opaque rounded box with the channel's picture; a plain card on a phone */
 @Composable
 fun BigCard(v: Video, app: AppState, queue: List<Video> = emptyList()) {
     if (app.dismissed(v)) return
@@ -316,7 +322,7 @@ fun HeroCard(v: Video, app: AppState, queue: List<Video> = emptyList()) {
         }
         // fills from the left in every language, as the player's bar (#390)
         if (progress != null) TimeLtr { Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.dp).background(Color(0x66FFFFFF))) {
-            Box(Modifier.fillMaxWidth(progress).height(4.dp).background(Red))
+            Box(Modifier.fillMaxWidth(progress).height(4.dp).background(Teal))
         } }
         Box(Modifier.align(Alignment.BottomEnd).padding(6.dp)) { VideoMenu(v, app, openState = menu) }
     }

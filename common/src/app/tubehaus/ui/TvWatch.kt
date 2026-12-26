@@ -552,7 +552,7 @@ private fun TvSeekBar(app: AppState, st: PlayerState, scrub: Long?, modifier: Mo
             val buf = if (dur > 0) (st.bufferedMs.toFloat() / dur).coerceIn(0f, 1f) else 0f
             Box(Modifier.fillMaxWidth().height(h).clip(Round(h)).background(Color(0x4DFFFFFF)))
             Box(Modifier.fillMaxWidth(buf).height(h).clip(Round(h)).background(Color(0x66FFFFFF)))
-            Box(Modifier.fillMaxWidth(f).height(h).clip(Round(h)).background(Red))
+            Box(Modifier.fillMaxWidth(f).height(h).clip(Round(h)).background(Teal))
             // the chapters' gaps
             for (c in app.playback.chapters.drop(1)) if (dur > 0) {
                 Box(Modifier.offset(x = maxWidth * (c.startMs.toFloat() / dur)).width(3.dp).height(h).background(Color(0xCC000000)))

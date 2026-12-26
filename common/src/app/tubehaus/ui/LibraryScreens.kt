@@ -107,7 +107,7 @@ fun SubsScreen(app: AppState) {
                 modifier = Modifier.padding(top = 8.dp))
             Button(onClick = { importFile(app) }, modifier = Modifier.padding(top = 20.dp)) { Text(tr("Import subscriptions")) }
             OutlinedButton(onClick = { app.go(Screen.Search()) }, modifier = Modifier.padding(top = 8.dp)) { Text(tr("Find channels")) }
-            Text(tr("From YouTube (Google Takeout), NewPipe, FreeTube, Invidious, TubeHaus or any OPML file"),
+            Text(tr("From YouTube (Google Takeout), NewPipe, FreeTube, Invidious, ENHANCE or any OPML file"),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
@@ -185,8 +185,8 @@ fun SubsScreen(app: AppState) {
                                 val ring = when {
                                     picked -> androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary)
                                     cid in fresh -> androidx.compose.ui.graphics.Brush.sweepGradient(listOf(
-                                        androidx.compose.ui.graphics.Color(0xFF3EA6FF), androidx.compose.ui.graphics.Color(0xFFB57BFF),
-                                        androidx.compose.ui.graphics.Color(0xFFFF5C8A), androidx.compose.ui.graphics.Color(0xFF3EA6FF)))
+                                        androidx.compose.ui.graphics.Color(0xFF19E3C2), androidx.compose.ui.graphics.Color(0xFF6FF7E3),
+                                        androidx.compose.ui.graphics.Color(0xFF0B8F80), androidx.compose.ui.graphics.Color(0xFF19E3C2)))
                                     else -> null
                                 }
                                 // the new-upload ring turns slowly, as a story ring; picked, the picture gives a little bounce
@@ -476,7 +476,7 @@ fun LibraryScreen(app: AppState) {
         item { GroupLabel(tr("Your data")) }
         item {
             RowGroup {
-                GroupRow(Sym.Psychology.outline, tr("What TubeHaus learned about you")) { app.go(Screen.Learned) }
+                GroupRow(Sym.Psychology.outline, tr("What ENHANCE learned about you")) { app.go(Screen.Learned) }
                 GroupRow(Sym.SwapVert.outline, tr("Import and export")) { app.go(Screen.SettingsPage("data")) }
             }
         }
@@ -496,13 +496,13 @@ private fun YouPage(app: AppState, lib: app.tubehaus.data.Library, downloads: St
             Row(Modifier.fillMaxWidth().clickable { app.go(Screen.Learned) }.padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(64.dp).clip(androidx.compose.foundation.shape.CircleShape)
-                    .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Red, Teal))), contentAlignment = Alignment.Center) {
-                    Text((profile.ifEmpty { "TubeHaus" }).take(1).uppercase(), color = androidx.compose.ui.graphics.Color.White,
+                    .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Teal, androidx.compose.ui.graphics.Color(0xFF0B8F80)))), contentAlignment = Alignment.Center) {
+                    Text((profile.ifEmpty { "ENHANCE" }).take(1).uppercase(), color = OnEnhance,
                         fontSize = 28.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 }
                 Column(Modifier.weight(1f).padding(start = 16.dp)) {
                     Text(profile.ifEmpty { tr("You") }, style = MaterialTheme.typography.headlineSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1)
-                    Text(tr("What TubeHaus learned about you") + " ›", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1)
+                    Text(tr("What ENHANCE learned about you") + " ›", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1)
                 }
             }
         }
@@ -550,7 +550,7 @@ private fun YouPage(app: AppState, lib: app.tubehaus.data.Library, downloads: St
           Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Round(24.dp)).background(c.surfaceContainer).padding(vertical = 6.dp)) {
             if (app.platform.canDownload) YouRow(Sym.DownloadForOffline.outline, tr("Downloads"), downloads) { app.go(Screen.Downloads) }
             YouRow(Sym.BarChart.outline, tr("Recap"), monthName(Sys.today().take(7))) { app.go(Screen.Stats) }
-            YouRow(Sym.Psychology.outline, tr("What TubeHaus learned about you")) { app.go(Screen.Learned) }
+            YouRow(Sym.Psychology.outline, tr("What ENHANCE learned about you")) { app.go(Screen.Learned) }
             YouRow(Sym.Bolt.outline, tr("Your benefits"), tr("No ads, background play, downloads and more")) { app.go(Screen.Perks) }
             YouRow(Sym.SwapVert.outline, tr("Import and export")) { app.go(Screen.SettingsPage("data")) }
           }
@@ -660,13 +660,13 @@ private fun RecapCard(app: AppState) {
     Row(
         Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp).fillMaxWidth().clip(shape)
             .background(c.surfaceContainer)
-            .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Red.copy(alpha = 0.16f), Teal.copy(alpha = 0.16f))))
+            .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Teal.copy(alpha = 0.18f), androidx.compose.ui.graphics.Color.Transparent)))
             .tvClickable(shape) { app.go(Screen.Stats) }.padding(18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(52.dp).clip(androidx.compose.foundation.shape.CircleShape)
-            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Red, Teal))), contentAlignment = Alignment.Center) {
-            Icon(Sym.Insights.outline, null, Modifier.size(28.dp), tint = androidx.compose.ui.graphics.Color.White)
+            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Teal, androidx.compose.ui.graphics.Color(0xFF0B8F80)))), contentAlignment = Alignment.Center) {
+            Icon(Sym.Insights.outline, null, Modifier.size(28.dp), tint = OnEnhance)
         }
         Column(Modifier.weight(1f).padding(start = 16.dp)) {
             Text(tr("Recap") + " · " + monthName(Sys.today().take(7)), style = MaterialTheme.typography.titleMedium)
@@ -1083,7 +1083,7 @@ fun importTakeout(app: AppState, kind: String) = importFiles(app, kind) {}
 /** files picked to import, read but not added yet: [from] their names, [lines] what they hold; [answer] adds them or not */
 class ImportAsk(val from: String, val lines: List<String>, val answer: (Boolean) -> Unit)
 
-/** a whole Google Takeout folder at once: every file in it that TubeHaus can use, each known by the folder it sits in */
+/** a whole Google Takeout folder at once: every file in it that ENHANCE can use, each known by the folder it sits in */
 fun importTakeoutFolder(app: AppState) = app.platform.openFolderFiles { files ->
     if (files.isEmpty()) return@openFolderFiles
     importRead(app, files, "folder") {}

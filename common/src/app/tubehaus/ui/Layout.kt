@@ -74,10 +74,10 @@ fun PillButton(
     shape: androidx.compose.ui.graphics.Shape = PillShape, onClick: () -> Unit,
 ) {
     val c = MaterialTheme.colorScheme
-    val fg = if (filled) c.surface else c.onSurface
+    val fg = if (filled) c.onPrimary else c.onSurface
     Row(
         modifier.height(height).graphicsLayer { alpha = if (enabled) 1f else 0.4f }.clip(shape)
-            .background(if (filled) c.onSurface else c.surfaceVariant)
+            .background(if (filled) c.primary else c.surfaceContainerHigh)
             .then(if (enabled) Modifier.tvClickable(shape, sink = 0.94f, onClick = onClick) else Modifier)
             .padding(horizontal = if (label.isEmpty()) 12.dp else 18.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -191,7 +191,12 @@ fun SearchField(
             if (tv) focus.moveFocus(androidx.compose.ui.focus.FocusDirection.Down)
         }),
         colors = androidx.compose.material3.TextFieldDefaults.colors(
-            focusedContainerColor = c.surfaceVariant, unfocusedContainerColor = c.surfaceVariant,
+            focusedContainerColor = c.surfaceContainerHigh, unfocusedContainerColor = c.surfaceContainerHigh,
+            focusedTextColor = c.onSurface, unfocusedTextColor = c.onSurface,
+            focusedPlaceholderColor = c.onSurfaceVariant, unfocusedPlaceholderColor = c.onSurfaceVariant,
+            focusedLeadingIconColor = c.primary, unfocusedLeadingIconColor = c.onSurfaceVariant,
+            focusedTrailingIconColor = c.onSurfaceVariant, unfocusedTrailingIconColor = c.onSurfaceVariant,
+            cursorColor = c.primary,
             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent, disabledIndicatorColor = Color.Transparent,
         ),
     )

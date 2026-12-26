@@ -752,7 +752,7 @@ private fun Controls(app: AppState, fullscreen: Boolean, sideGestures: Boolean) 
         }
         // a thin progress line while the controls are hidden (not in full screen); by default only on touch screens (#327)
         if (!shown && !fullscreen && st.durationMs > 0 && st.playing && progressLine(prefs.progressLine, touch)) {
-            PlayedLine(app, Modifier.align(Alignment.BottomStart).fillMaxWidth().height(2.dp).background(Color(0x55FFFFFF)), Red)
+            PlayedLine(app, Modifier.align(Alignment.BottomStart).fillMaxWidth().height(2.dp).background(Color(0x55FFFFFF)), Teal)
         }
         if (pbLock.locked && fullscreen) LockLayer(app)
     } }
@@ -901,7 +901,7 @@ private fun LevelHud(kind: String, level: Float, tall: Boolean) {
 }
 
 /** what rests on the video: pills and round buttons (40 % black) */
-private val PILL = Color(0x66000000)
+private val PILL = Color(0x990A0D0E)
 
 /** shrinks a little while pressed and springs back */
 @Composable
@@ -931,7 +931,7 @@ private fun PlayButton(st: PlayerState, onClick: () -> Unit) {
     val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val what = when { st.buffering && !st.ended -> 0; st.ended -> 1; st.playing -> 2; else -> 3 }
     Box(
-        Modifier.size(66.dp).squeeze(src, 0.88f).clip(CircleShape).background(PILL)
+        Modifier.size(68.dp).squeeze(src, 0.88f).clip(CircleShape).background(Teal)
             .clickable(src, androidx.compose.foundation.LocalIndication.current, enabled = what != 0, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -941,10 +941,10 @@ private fun PlayButton(st: PlayerState, onClick: () -> Unit) {
                 (androidx.compose.animation.scaleOut(sp, targetScale = 0.6f) + fadeOut(tween(90)))
         }, contentAlignment = Alignment.Center) { w ->
             when (w) {
-                0 -> CircularProgressIndicator(Modifier.size(40.dp), color = Color.White, strokeWidth = 3.dp)
-                1 -> Icon(Sym.Replay.fill, tr("Replay"), tint = Color.White, modifier = Modifier.size(44.dp))
-                2 -> Icon(Sym.Pause.fill, tr("Pause"), tint = Color.White, modifier = Modifier.size(44.dp))
-                else -> Icon(Sym.PlayArrow.fill, tr("Play"), tint = Color.White, modifier = Modifier.size(48.dp))
+                0 -> CircularProgressIndicator(Modifier.size(40.dp), color = OnEnhance, strokeWidth = 3.dp)
+                1 -> Icon(Sym.Replay.fill, tr("Replay"), tint = OnEnhance, modifier = Modifier.size(44.dp))
+                2 -> Icon(Sym.Pause.fill, tr("Pause"), tint = OnEnhance, modifier = Modifier.size(44.dp))
+                else -> Icon(Sym.PlayArrow.fill, tr("Play"), tint = OnEnhance, modifier = Modifier.size(48.dp))
             }
         }
     }
@@ -1112,7 +1112,7 @@ internal fun OverflowRow(items: List<BarItem>, modifier: Modifier) {
             more = subcompose("more") {
                 Box {
                     Bar(Sym.MoreVert.fill, tr("More")) { open = !open }
-                    DropdownMenu(open, { open = false }, containerColor = Color(0xF0202020)) {
+                    DropdownMenu(open, { open = false }, containerColor = Color(0xFF101416)) {
                         Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) { hidden.forEach { androidx.compose.runtime.key(it.key) { it.content() } } }
                     }
                 }

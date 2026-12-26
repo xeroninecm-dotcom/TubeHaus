@@ -175,12 +175,12 @@ fun Modifier.tvClickable(shape: Shape = Round(12.dp), onLongClick: (() -> Unit)?
 @Composable
 fun Chip(selected: Boolean, onClick: () -> Unit, label: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
     val c = MaterialTheme.colorScheme
-    // YouTube's chips: rounded rectangles (a TV keeps the pills, easier to see from the sofa)
+    // ENHANCE chips: soft pills, the chosen one filled with turquoise
     val tvChip = LocalPlatform.current.tv
-    val shape = if (tvChip) Round(50) else Round(10.dp)
+    val shape = Round(50)
     // the colours turn over smoothly when it is chosen
-    val bg by animateColorAsState(if (selected) c.onSurface else c.surfaceVariant, tween(Motion.SHORT))
-    val fg by animateColorAsState(if (selected) c.surface else c.onSurface, tween(Motion.SHORT))
+    val bg by animateColorAsState(if (selected) c.primary else c.surfaceContainerHigh, tween(Motion.SHORT))
+    val fg by animateColorAsState(if (selected) c.onPrimary else c.onSurfaceVariant, tween(Motion.SHORT))
     // chosen: a small bounce, as a key pressed home
     val pop = remember { Animatable(1f) }
     var was by remember { mutableStateOf(selected) }
@@ -259,7 +259,7 @@ fun Segment(first: Boolean, last: Boolean, modifier: Modifier = Modifier, conten
 /** a section's name over its group: small, bold, in the accent colour */
 @Composable
 fun SectionLabel(t: String, modifier: Modifier = Modifier) {
-    Text(t, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = accent,
+    Text(t, style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 0.7.sp), fontWeight = FontWeight.Bold, color = accent,
         modifier = modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 8.dp))
 }
 

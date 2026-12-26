@@ -698,9 +698,9 @@ private fun PhoneBar(app: AppState, root: Screen?) {
             if (yt) Modifier.fillMaxWidth().height(54.dp)
             else if (m3) Modifier.fillMaxWidth().height(80.dp).padding(horizontal = 4.dp)
             else Modifier.fillMaxWidth().height(if (apple) 58.dp else 62.dp)
-                .shadow(10.dp, shape, ambientColor = Color.Black.copy(alpha = 0.25f), spotColor = Color.Black.copy(alpha = 0.25f))
-                .clip(shape).background(c.surfaceContainerHigh.copy(alpha = 0.97f))
-                .border(0.5.dp, c.outlineVariant.copy(alpha = 0.45f), shape)
+                .shadow(12.dp, shape, ambientColor = Color.Black.copy(alpha = 0.45f), spotColor = Color.Black.copy(alpha = 0.45f))
+                .clip(shape).background(c.surfaceContainerHigh.copy(alpha = 0.94f))
+                .border(1.dp, c.primary.copy(alpha = 0.16f), shape)
                 .padding(horizontal = 4.dp),
         ) {
             // opening up slides the pages in from the right over the tabs; the back button slides them out again
@@ -790,7 +790,7 @@ private fun androidx.compose.foundation.layout.RowScope.BarTab(t: Tab, sel: Bool
             contentAlignment = Alignment.Center,
         ) {
             // the outline fills in as the tab is chosen (a quick cross-fade, the filled one growing in), not a swap
-            val tint by androidx.compose.animation.animateColorAsState(if (sel) (if (m3) c.onSecondaryContainer else c.onPrimaryContainer) else c.onSurfaceVariant, tween(Motion.MEDIUM), label = "tint")
+            val tint by androidx.compose.animation.animateColorAsState(if (sel) (if (m3) c.onSecondaryContainer else c.primary) else c.onSurfaceVariant, tween(Motion.MEDIUM), label = "tint")
             androidx.compose.animation.AnimatedContent(sel, transitionSpec = {
                 (fadeIn(tween(Motion.MEDIUM)) + scaleIn(spring(0.5f, Spring.StiffnessMedium), initialScale = if (targetState) 0.7f else 1f))
                     .togetherWith(fadeOut(tween(Motion.SHORT)))
@@ -798,8 +798,8 @@ private fun androidx.compose.foundation.layout.RowScope.BarTab(t: Tab, sel: Bool
                 Icon(if (on) t.on else t.off, null, Modifier.size(24.dp).graphicsLayer { scaleX = dip; scaleY = dip }, tint = tint)
             }
         }
-        Text(t.label, fontSize = if (yt) 10.sp else if (apple) 10.sp else if (m3) 12.sp else 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (sel) c.onSurface else c.onSurfaceVariant,
-            fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.padding(top = if (apple) 1.dp else if (m3) 4.dp else 3.dp, start = 2.dp, end = 2.dp))
+        Text(t.label, fontSize = if (yt) 10.sp else if (apple) 10.sp else if (m3) 12.sp else 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (sel) c.primary else c.onSurfaceVariant,
+            fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.padding(top = if (apple) 1.dp else if (m3) 4.dp else 3.dp, start = 2.dp, end = 2.dp))
     }
 }
 

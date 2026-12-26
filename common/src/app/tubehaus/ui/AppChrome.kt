@@ -13,12 +13,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,23 +53,29 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** The TubeHaus mark (web/y/icon.svg): a teal house with an arched door and a play triangle in it */
+/**
+ * The ENHANCE mark: a geometric turquoise "E" with a white play triangle in its open side.
+ * Kept under the old function name so every screen that draws the logo gets the new mark.
+ */
 @Composable
 fun HouseMark(modifier: Modifier = Modifier) {
-    val house = remember { PathParser().parsePathString("M72 244 256 82l184 162h-42v184H114V244z").toPath() }
-    val door = remember { PathParser().parsePathString("M204 428V312a52 52 0 0 1 104 0v116z").toPath() }
-    val play = remember { PathParser().parsePathString("m226 286 58 26-58 26z").toPath() }
+    val tri = remember { Path().apply { moveTo(344f, 190f); lineTo(452f, 256f); lineTo(344f, 322f); close() } }
     Canvas(modifier) {
-        // the house spans x 72..440, y 82..428 of the 512 grid
-        val s = minOf(size.width / 368f, size.height / 346f)
+        // design grid 512: the E and triangle span x 104..452, y 104..408
+        val s = minOf(size.width / 348f, size.height / 304f)
+        val ox = (size.width - 348f * s) / 2f - 104f * s
+        val oy = (size.height - 304f * s) / 2f - 104f * s
         withTransform({
-            translate((size.width - 368f * s) / 2f, (size.height - 346f * s) / 2f)
+            translate(ox, oy)
             scale(s, s, pivot = Offset.Zero)
-            translate(-72f, -82f)
         }) {
-            drawPath(house, Color(0xFF2DD4BF))
-            drawPath(door, Color(0xFF14283F))
-            drawPath(play, Color.White)
+            val e = Color(0xFF19E3C2)
+            val r = CornerRadius(30f)
+            drawRoundRect(e, topLeft = Offset(104f, 104f), size = Size(64f, 304f), cornerRadius = r)
+            drawRoundRect(e, topLeft = Offset(104f, 104f), size = Size(296f, 66f), cornerRadius = r)
+            drawRoundRect(e, topLeft = Offset(104f, 223f), size = Size(232f, 66f), cornerRadius = r)
+            drawRoundRect(e, topLeft = Offset(104f, 342f), size = Size(296f, 66f), cornerRadius = r)
+            drawPath(tri, Color.White)
         }
     }
 }
@@ -82,7 +92,7 @@ private var introDone = false
 internal fun OpeningIntro(app: AppState) {
     // Settings → Display → Opening animation, off: the page at once (it is ready under the animation anyway)
     if (introDone || app.store.settings.value.noIntro) return
-    val word = "TubeHaus"
+    val word = "ENHANCE"
     val mark = remember { Animatable(0f) }
     val slide = remember { Animatable(0f) }
     val letters = remember { List(word.length) { Animatable(0f) } }
@@ -111,7 +121,7 @@ internal fun OpeningIntro(app: AppState) {
     }
     if (gone) return
     val c = MaterialTheme.colorScheme
-    val accent = Color(0xFF2FD3B8)
+    val accent = Color(0xFF19E3C2)
     Box(
         Modifier.fillMaxSize().graphicsLayer { alpha = (1f - zoom.value * 1.25f).coerceIn(0f, 1f) }.background(c.background)
             // nothing under it takes a tap while it shows
@@ -130,17 +140,17 @@ internal fun OpeningIntro(app: AppState) {
             },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            HouseMark(Modifier.zIndex(1f).size(width = 64.dp, height = 54.dp).graphicsLayer {
+            HouseMark(Modifier.zIndex(1f).size(width = 68.dp, height = 60.dp).graphicsLayer {
                 val k = 2.2f - 1.2f * mark.value; scaleX = k; scaleY = k; alpha = mark.value.coerceIn(0f, 1f)
             })
-            Row(Modifier.padding(start = 12.dp).onSizeChanged { wordW = it.width.toFloat() }) {
+            Row(Modifier.padding(start = 14.dp).onSizeChanged { wordW = it.width.toFloat() }) {
                 word.forEachIndexed { i, ch ->
                     val a = letters[i]
                     Text(ch.toString(), Modifier.graphicsLayer {
                         alpha = a.value.coerceIn(0f, 1f)
-                        // each letter slides out from the house's side
+                        // each letter slides out from the mark's side
                         translationX = -(i + 1) * 18.dp.toPx() * (1f - a.value)
-                    }, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, letterSpacing = (-1.4).sp, color = c.onBackground)
+                    }, fontWeight = FontWeight.ExtraBold, fontSize = 34.sp, letterSpacing = 1.6.sp, color = c.onBackground)
                 }
             }
         }
@@ -150,14 +160,14 @@ internal fun OpeningIntro(app: AppState) {
 @Composable
 fun Logo(modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        // the computer: the house on its dark rounded square, as the app's icon in the taskbar and on the .exe
-        val p = LocalPlatform.current
-        if (!p.touch && !p.tv) Box(Modifier.size(28.dp).clip(Round(6.5.dp)).background(Color(0xFF14283F)), contentAlignment = Alignment.Center) {
-            HouseMark(Modifier.fillMaxSize().padding(4.dp))
+        val tile = Round(9.dp)
+        Box(Modifier.size(30.dp).clip(tile).background(Color(0xFF0A0D0E))
+            .border(1.dp, Teal.copy(alpha = 0.35f), tile), contentAlignment = Alignment.Center) {
+            HouseMark(Modifier.size(width = 22.dp, height = 20.dp))
         }
-        else HouseMark(Modifier.size(width = 26.dp, height = 22.dp))
-        Spacer(Modifier.width(6.dp))
-        Text("TubeHaus", fontWeight = FontWeight.ExtraBold, fontSize = 19.sp, letterSpacing = (-0.6).sp)
+        Spacer(Modifier.width(8.dp))
+        Text("ENHANCE", fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, letterSpacing = 1.7.sp,
+            color = MaterialTheme.colorScheme.onSurface)
     }
 }
 

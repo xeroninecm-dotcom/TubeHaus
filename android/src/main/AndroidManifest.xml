@@ -51,7 +51,7 @@
         android:label="${appLabel}"
         android:banner="@drawable/tv_banner"
         android:supportsRtl="true"
-        android:theme="@style/Theme.TubeHaus">
+        android:theme="@style/Theme.Enhance.Starting">
         <meta-data android:name="tubehaus.sabrOnly" android:value="${sabrOnly}" />
 
         <activity

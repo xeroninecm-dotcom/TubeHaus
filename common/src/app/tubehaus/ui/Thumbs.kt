@@ -218,7 +218,7 @@ fun Thumb(v: Video, app: AppState, modifier: Modifier = Modifier, rounded: Int =
                 // it fills to where you stopped as the card comes in, rather than being drawn there
                 val grow = remember { androidx.compose.animation.core.Animatable(0f) }
                 LaunchedEffect(progress) { grow.animateTo(progress, spring(0.9f, 120f)) }
-                Box(Modifier.fillMaxWidth(grow.value.coerceIn(0f, 1f)).height(4.dp).clip(Round(topEnd = 2.dp, bottomEnd = 2.dp)).background(Red))
+                Box(Modifier.fillMaxWidth(grow.value.coerceIn(0f, 1f)).height(4.dp).clip(Round(topEnd = 2.dp, bottomEnd = 2.dp)).background(Teal))
             }
         }
     }

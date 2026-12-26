@@ -224,7 +224,7 @@ fun WatchSheet(app: AppState, expanded: Boolean, barPx: Int) {
                 IconButton(onClick = { pb.close() }) { Icon(Sym.Close.fill, tr("Close")) }
             }
             // fills from the left in every language, as the seek bar (#390)
-            if (st.durationMs > 0) PlayedLine(app, Modifier.fillMaxWidth().height(2.dp).background(c.outlineVariant), Red)
+            if (st.durationMs > 0) PlayedLine(app, Modifier.fillMaxWidth().height(2.dp).background(c.outlineVariant), Teal)
         }
         // the video: its size and place for this frame, worked out while laying out (nothing recomposes)
         val box = Modifier.layout { m, _ ->

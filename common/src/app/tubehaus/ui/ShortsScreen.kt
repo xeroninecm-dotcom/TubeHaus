@@ -313,7 +313,7 @@ private fun Modifier.wheelPages(pager: Pages, scope: CoroutineScope): Modifier =
 private fun ShortTrack(player: VideoPlayer, modifier: Modifier) {
     val st by player.state.collectAsState()
     Track(
-        value = if (st.durationMs > 0) (st.positionMs.toFloat() / st.durationMs).coerceIn(0f, 1f) else 0f, color = Red,
+        value = if (st.durationMs > 0) (st.positionMs.toFloat() / st.durationMs).coerceIn(0f, 1f) else 0f, color = accent,
         onDrag = {}, onDone = { f -> player.seekTo((f * st.durationMs).toLong()) },
         modifier = modifier,
         label = tr("Seek bar"), state = tr("{a} of {b}").replace("{a}", durationMs(st.positionMs)).replace("{b}", durationMs(st.durationMs)),

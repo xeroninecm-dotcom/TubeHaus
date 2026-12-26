@@ -147,7 +147,7 @@ internal fun UpNextCard(app: AppState, n: Video, fullscreen: Boolean) {
                         val m = androidx.compose.ui.graphics.PathMeasure().apply { setPath(path, false) }
                         val part = androidx.compose.ui.graphics.Path()
                         m.getSegment(0f, m.length * ring.value, part, true)
-                        drawPath(part, Red, style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                        drawPath(part, Teal, style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
                     }
                 }
                 Spacer(Modifier.width(12.dp))

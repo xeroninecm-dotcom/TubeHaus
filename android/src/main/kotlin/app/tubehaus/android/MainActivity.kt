@@ -55,13 +55,13 @@ class MainActivity : ComponentActivity() {
         if (uri == null) return@registerForActivityResult done(null)
         // a folder whose path can't be told: said, rather than nothing happening
         val path = treePath(uri) ?: run {
-            state.toast(app.tubehaus.ui.tr("TubeHaus can't write to that folder."))
+            state.toast(app.tubehaus.ui.tr("ENHANCE can't write to that folder."))
             return@registerForActivityResult done(null)
         }
         if (writable(path)) return@registerForActivityResult done(path)
         if (Build.VERSION.SDK_INT >= 30 && !android.os.Environment.isExternalStorageManager()) {
             // the downloads are written as plain files (and indexed in place, MuxIndex), which a folder outside
-            // TubeHaus's own needs all files access for; Android asks for it on its settings page
+            // ENHANCE's own needs all files access for; Android asks for it on its settings page
             pendingAccess = path to done
             val pkg = android.net.Uri.parse("package:$packageName")
             runCatching { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, pkg)) }
@@ -135,7 +135,7 @@ class MainActivity : ComponentActivity() {
                         ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
                 }.getOrNull() ?: ""
                 // a file that can't be read still comes back (empty), so the import says it found nothing instead of nothing at all (#110)
-                name to (runCatching { readText(uri) }.onFailure { android.util.Log.w("TubeHaus", "import: $name", it) }.getOrNull() ?: "")
+                name to (runCatching { readText(uri) }.onFailure { android.util.Log.w("ENHANCE", "import: $name", it) }.getOrNull() ?: "")
             }
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { done(files) }
         }
@@ -148,7 +148,7 @@ class MainActivity : ComponentActivity() {
         pendingTree = null
         if (uri == null) return@registerForActivityResult done(emptyList())
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            val files = runCatching { treeFiles(uri) }.onFailure { android.util.Log.w("TubeHaus", "takeout folder", it) }.getOrDefault(emptyList())
+            val files = runCatching { treeFiles(uri) }.onFailure { android.util.Log.w("ENHANCE", "takeout folder", it) }.getOrDefault(emptyList())
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { done(files) }
         }
     }
@@ -205,7 +205,7 @@ class MainActivity : ComponentActivity() {
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Draw the app behind both system bars. TubeHaus is dark-only, so keep the status and
+        // Draw the app behind both system bars. ENHANCE is dark-only, so keep the status and
         // navigation icons light over the transparent bars on every Android version we support.
         enableEdgeToEdge(
             statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
@@ -218,10 +218,12 @@ class MainActivity : ComponentActivity() {
         }
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            // Permit the window to lay out into display-cutout areas. Interactive controls
-            // remain protected by Compose insets; full-bleed backgrounds can reach the edge.
+            // Draw into display-cutout areas so the black background reaches every edge. Interactive
+            // controls stay inside Compose insets; full-bleed video can use the whole screen.
             window.attributes = window.attributes.apply {
-                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= 30)
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }
         }
         tube.platform.activity = this
@@ -318,7 +320,7 @@ class MainActivity : ComponentActivity() {
         pendingPicture = null
         if (uri == null) return@registerForActivityResult done(null)
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            val r = runCatching { squareJpeg(uri, size) }.onFailure { android.util.Log.w("TubeHaus", "picture", it) }
+            val r = runCatching { squareJpeg(uri, size) }.onFailure { android.util.Log.w("ENHANCE", "picture", it) }
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { done(r) }
         }
     }
@@ -353,7 +355,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /** a Fire TV and some other TVs have no file picker: opening one crashed the app (#509) */
-    private fun noPicker() = state.toast(app.tubehaus.ui.tr("This device has no file picker. Import on a phone or computer connected to the same TubeHaus server, or install a file manager."))
+    private fun noPicker() = state.toast(app.tubehaus.ui.tr("This device has no file picker. Import on a phone or computer connected to the same ENHANCE server, or install a file manager."))
 
     // Full screen the YouTube way: the button turns the screen and holds it there until the phone
     // is physically turned the same way; from then on turning the phone enters and leaves full
@@ -468,7 +470,7 @@ class MainActivity : ComponentActivity() {
         (!state.playback.music || state.playback.withVideo) && pipOnLeave()
 
     /** a TV goes small on leaving only with Background play on: off, a TV's own menus (Philips' picture settings,
-     *  which count as leaving) put the video in a corner and its settings couldn't be changed for TubeHaus (#207);
+     *  which count as leaving) put the video in a corner and its settings couldn't be changed for ENHANCE (#207);
      *  a phone or tablet unless it's switched off in Settings (#385) */
     private fun pipOnLeave() = state.store.settings.value.let { if (state.platform.tv) it.backgroundPlay else it.pipOnLeave }
 

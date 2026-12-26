@@ -111,7 +111,7 @@ internal fun FloatingPlayer(
                 // window couldn't be dragged by it; here a drag moves it and a tap opens or shows its buttons
                 Box(Modifier.fillMaxSize().clickable(interactionSource = null, indication = null) { if (docked) undock(size) else if (bare && !shown) shown = true else open() })
                 // the line fills from the left and previous sits left of next in every language, as on the player (#390)
-                if (st.durationMs > 0) PlayedLine(app, Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color(0x55FFFFFF)), Red)
+                if (st.durationMs > 0) PlayedLine(app, Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color(0x55FFFFFF)), Teal)
                 if (bare && shown) Box(Modifier.fillMaxSize().background(Color(0x66000000))) {
                     CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides Color.White) {
                         IconButton(onClick = { app.playback.close() }, modifier = Modifier.align(Alignment.TopEnd)) { Icon(Sym.Close.fill, tr("Close")) }
@@ -152,7 +152,7 @@ internal fun FloatingPlayer(
     }
 }
 
-/** the TubeHaus Discord server (Settings → About has it too) */
+/** the ENHANCE Discord server (Settings → About has it too) */
 const val DISCORD = "https://discord.gg/GX88xUZMgm"
 
 @Composable
@@ -248,7 +248,7 @@ internal fun MiniPlayer(app: AppState) {
         // filling from the left in every language, as the seek bar (#390)
         if (st.durationMs > 0) {
             if (song != null) PlayedLine(app, Modifier.padding(start = 10.dp, end = 10.dp, bottom = 3.dp).fillMaxWidth().height(2.dp).clip(Round(1.dp)).background(Color.White.copy(alpha = 0.25f)), Color.White)
-            else PlayedLine(app, Modifier.padding(start = 14.dp, end = 14.dp, bottom = 4.dp).fillMaxWidth().height(3.dp).clip(Round(2.dp)).background(MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)), Red, 2.dp)
+            else PlayedLine(app, Modifier.padding(start = 14.dp, end = 14.dp, bottom = 4.dp).fillMaxWidth().height(3.dp).clip(Round(2.dp)).background(MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)), Teal, 2.dp)
         }
       }
     }

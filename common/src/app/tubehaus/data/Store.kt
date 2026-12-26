@@ -389,7 +389,7 @@ class Store(dir: Path) {
         runCatching {
             val l = lib.peek(folder(id) / "library.json")
             val m = music.peek(folder(id) / "music.json")
-            Transfer.merge(this, Imported("TubeHaus", l.subs, l.hist, l.playlists.values.filter { !it.music }.map { it.title to it.items }, l.wl, l.likes, l.dislikes,
+            Transfer.merge(this, Imported("ENHANCE", l.subs, l.hist, l.playlists.values.filter { !it.music }.map { it.title to it.items }, l.wl, l.likes, l.dislikes,
                 l.pos.filterValues { it.size > 2 }, l.groups.map { it.name to it.channels }, m.liked))
         }.getOrNull()
     }

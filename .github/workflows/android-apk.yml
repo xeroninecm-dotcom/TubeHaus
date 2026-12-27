@@ -86,7 +86,7 @@ jobs:
         run: |
           BT="${ANDROID_HOME}/build-tools/36.0.0"
           APK="$(ls android/build/outputs/apk/release/*.apk | head -1)"
-          GOT="$("$BT/apksigner" verify --print-certs "$APK" | awk -F= '/certificate SHA-256 digest/{print $2; exit}')"
+          GOT="$("$BT/apksigner" verify --print-certs "$APK" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1 | tr -d '\r')"
           GOT="$(echo "$GOT" | tr 'A-F' 'a-f')"
           echo "Signing certificate SHA-256: $GOT"
           if [ -n "$EXPECTED_CERT_SHA256" ]; then

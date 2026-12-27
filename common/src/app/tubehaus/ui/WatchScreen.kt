@@ -384,12 +384,12 @@ internal fun PlayerBox(
                 if (app.store.settings.value.playMethod.isNotEmpty()) androidx.compose.material3.TextButton(onClick = { pb.playWith("") }) {
                     Text(tr("Playback method") + ": " + tr("Auto"), color = Color.White)
                 }
-                // a VPN YouTube walls off: leave ENHANCE out of it (most VPN apps can), or play through your own server
+                // a VPN YouTube walls off: leave EnhanceYT out of it (most VPN apps can), or play through your own server
                 if (pb.errorWall) {
-                    Text(tr("Most VPN apps can leave chosen apps out (split tunnelling): leave ENHANCE out and it plays while the VPN stays on. With your own ENHANCE server connected, it plays through the server instead."),
+                    Text(tr("Most VPN apps can leave chosen apps out (split tunnelling): leave EnhanceYT out and it plays while the VPN stays on. With your own EnhanceYT server connected, it plays through the server instead."),
                         color = Color.White.copy(alpha = 0.75f), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 12.dp))
                     if (app.platform.canVpnSettings) androidx.compose.material3.TextButton(onClick = { app.platform.openVpnSettings() }) { Text(tr("VPN settings"), color = Color.White) }
-                    if (!ServerVideo.on) androidx.compose.material3.TextButton(onClick = { app.go(Screen.Settings) }) { Text(tr("Connect a ENHANCE server"), color = Color.White) }
+                    if (!ServerVideo.on) androidx.compose.material3.TextButton(onClick = { app.go(Screen.Settings) }) { Text(tr("Connect an EnhanceYT server"), color = Color.White) }
                 }
             }
             !showing -> {

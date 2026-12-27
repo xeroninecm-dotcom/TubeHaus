@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12+ system splash: black background, ENHANCE mark, then the app theme. -->
+    <!-- Android 12+ system splash: black background, EnhanceYT mark, then the app theme. -->
     <style name="Theme.Enhance.Starting" parent="Theme.Enhance">
         <item name="android:windowSplashScreenBackground">@android:color/black</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_mark</item>

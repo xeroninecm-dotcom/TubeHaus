@@ -107,7 +107,7 @@ fun SubsScreen(app: AppState) {
                 modifier = Modifier.padding(top = 8.dp))
             Button(onClick = { importFile(app) }, modifier = Modifier.padding(top = 20.dp)) { Text(tr("Import subscriptions")) }
             OutlinedButton(onClick = { app.go(Screen.Search()) }, modifier = Modifier.padding(top = 8.dp)) { Text(tr("Find channels")) }
-            Text(tr("From YouTube (Google Takeout), NewPipe, FreeTube, Invidious, ENHANCE or any OPML file"),
+            Text(tr("From YouTube (Google Takeout), NewPipe, FreeTube, Invidious, EnhanceYT or any OPML file"),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
@@ -115,7 +115,7 @@ fun SubsScreen(app: AppState) {
     }
     // feed switched off: just the channels, each opens its own page
     if (app.store.settings.value.subsFeedOff) {
-        LazyColumn(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = LocalFeedTopInset.current)) {
             item {
                 Text(tr("The subscription feed is off. Open a channel to see its videos."), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
@@ -438,7 +438,7 @@ fun LibraryScreen(app: AppState) {
         return
     }
     // as music apps lay it out: the recap first, then what you watched, then rounded boxes of lists
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = LocalFeedTopInset.current, bottom = 24.dp)) {
         item { RecapCard(app) }
         item {
             ShelfTitle(tr("History"), Sym.History.outline, onMore = { app.go(Screen.History) })
@@ -476,7 +476,7 @@ fun LibraryScreen(app: AppState) {
         item { GroupLabel(tr("Your data")) }
         item {
             RowGroup {
-                GroupRow(Sym.Psychology.outline, tr("What ENHANCE learned about you")) { app.go(Screen.Learned) }
+                GroupRow(Sym.Psychology.outline, tr("What EnhanceYT learned about you")) { app.go(Screen.Learned) }
                 GroupRow(Sym.SwapVert.outline, tr("Import and export")) { app.go(Screen.SettingsPage("data")) }
             }
         }
@@ -490,19 +490,19 @@ private fun YouPage(app: AppState, lib: app.tubehaus.data.Library, downloads: St
     val c = MaterialTheme.colorScheme
     val profile = app.store.settings.value.profile
     val hide = app.store.settings.value.hideThumbs
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = LocalFeedTopInset.current, bottom = 24.dp)) {
         // who: the profile in use (Settings > Profiles), as YouTube shows the account
         item {
             Row(Modifier.fillMaxWidth().clickable { app.go(Screen.Learned) }.padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(64.dp).clip(androidx.compose.foundation.shape.CircleShape)
                     .background(Teal), contentAlignment = Alignment.Center) {
-                    Text((profile.ifEmpty { "ENHANCE" }).take(1).uppercase(), color = OnEnhance,
+                    Text((profile.ifEmpty { "EnhanceYT" }).take(1).uppercase(), color = OnEnhance,
                         fontSize = 28.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                 }
                 Column(Modifier.weight(1f).padding(start = 16.dp)) {
                     Text(profile.ifEmpty { tr("You") }, style = MaterialTheme.typography.headlineSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, maxLines = 1)
-                    Text(tr("What ENHANCE learned about you") + " ›", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1)
+                    Text(tr("What EnhanceYT learned about you") + " ›", style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, maxLines = 1)
                 }
             }
         }
@@ -550,7 +550,7 @@ private fun YouPage(app: AppState, lib: app.tubehaus.data.Library, downloads: St
           Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Round(24.dp)).background(c.surfaceContainer).padding(vertical = 6.dp)) {
             if (app.platform.canDownload) YouRow(Sym.DownloadForOffline.outline, tr("Downloads"), downloads) { app.go(Screen.Downloads) }
             YouRow(Sym.BarChart.outline, tr("Recap"), monthName(Sys.today().take(7))) { app.go(Screen.Stats) }
-            YouRow(Sym.Psychology.outline, tr("What ENHANCE learned about you")) { app.go(Screen.Learned) }
+            YouRow(Sym.Psychology.outline, tr("What EnhanceYT learned about you")) { app.go(Screen.Learned) }
             YouRow(Sym.Bolt.outline, tr("Your benefits"), tr("No ads, background play, downloads and more")) { app.go(Screen.Perks) }
             YouRow(Sym.SwapVert.outline, tr("Import and export")) { app.go(Screen.SettingsPage("data")) }
           }
@@ -1082,7 +1082,7 @@ fun importTakeout(app: AppState, kind: String) = importFiles(app, kind) {}
 /** files picked to import, read but not added yet: [from] their names, [lines] what they hold; [answer] adds them or not */
 class ImportAsk(val from: String, val lines: List<String>, val answer: (Boolean) -> Unit)
 
-/** a whole Google Takeout folder at once: every file in it that ENHANCE can use, each known by the folder it sits in */
+/** a whole Google Takeout folder at once: every file in it that EnhanceYT can use, each known by the folder it sits in */
 fun importTakeoutFolder(app: AppState) = app.platform.openFolderFiles { files ->
     if (files.isEmpty()) return@openFolderFiles
     importRead(app, files, "folder") {}

@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.sp
 import app.tubehaus.data.PictureFx
 import kotlinx.coroutines.launch
 
-/** each window's Volume boost (1 = off): not kept, so ENHANCE never starts louder than its slider */
+/** each window's Volume boost (1 = off): not kept, so EnhanceYT never starts louder than its slider */
 private val boosts = mutableStateMapOf<AppState, Float>()
 private val BOOSTS = listOf(1f, 1.25f, 1.5f, 2f)
 
@@ -117,7 +117,7 @@ internal fun wheelSpeedStep(from: Float, dir: Int): Float = (kotlin.math.round(f
 
 /** the video's picture saved with the pictures and copied (the Screenshot button, the video's right-click menu) */
 internal suspend fun takeScreenshot(app: AppState) {
-    val title = (app.playback.video?.title ?: "ENHANCE").replace(Regex("""[\\/:*?"<>|]"""), "").trim().take(60).ifEmpty { "ENHANCE" }
+    val title = (app.playback.video?.title ?: "EnhanceYT").replace(Regex("""[\\/:*?"<>|]"""), "").trim().take(60).ifEmpty { "EnhanceYT" }
     // the local date and time; common code has no date formatter (Kotlin/Native)
     val sec = Sys.nowMs() / 1000
     val at = Sys.today() + " " + listOf(Sys.hour().toLong(), sec % 3600 / 60, sec % 60).joinToString(".") { it.toString().padStart(2, '0') }

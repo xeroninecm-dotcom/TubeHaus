@@ -256,7 +256,7 @@ fun SubscribeButton(cid: String, name: String, thumb: String, app: AppState) {
     }
 }
 
-/** Design 3 (ENHANCE 1.5): an opaque rounded box with the channel's picture; a plain card on a phone */
+/** Design 3 (EnhanceYT 1.5): an opaque rounded box with the channel's picture; a plain card on a phone */
 @Composable
 fun BigCard(v: Video, app: AppState, queue: List<Video> = emptyList()) {
     if (app.dismissed(v)) return

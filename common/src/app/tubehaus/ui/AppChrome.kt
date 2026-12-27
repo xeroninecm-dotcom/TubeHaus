@@ -53,27 +53,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * The ENHANCE mark: a clean red "E" with a white play triangle in its open side.
+ * The EnhanceYT mark: a red rounded rectangle with a white play icon, YouTube style.
  * Kept under the old function name so every screen that draws the logo gets the new mark.
  */
 @Composable
 fun HouseMark(modifier: Modifier = Modifier) {
-    val tri = remember { Path().apply { moveTo(344f, 190f); lineTo(452f, 256f); lineTo(344f, 322f); close() } }
+    val tri = remember { Path().apply { moveTo(214f, 170f); lineTo(214f, 342f); lineTo(368f, 256f); close() } }
     Canvas(modifier) {
-        // design grid 512: the E and triangle span x 104..452, y 104..408
-        val s = minOf(size.width / 348f, size.height / 304f)
-        val ox = (size.width - 348f * s) / 2f - 104f * s
-        val oy = (size.height - 304f * s) / 2f - 104f * s
+        // design grid 512: a red rounded rectangle with a white play triangle, YouTube style
+        val s = minOf(size.width / 336f, size.height / 288f)
+        val ox = (size.width - 336f * s) / 2f - 88f * s
+        val oy = (size.height - 288f * s) / 2f - 112f * s
         withTransform({
             translate(ox, oy)
             scale(s, s, pivot = Offset.Zero)
         }) {
-            val e = Color(0xFFFF1F1F)
-            val r = CornerRadius(30f)
-            drawRoundRect(e, topLeft = Offset(104f, 104f), size = Size(64f, 304f), cornerRadius = r)
-            drawRoundRect(e, topLeft = Offset(104f, 104f), size = Size(296f, 66f), cornerRadius = r)
-            drawRoundRect(e, topLeft = Offset(104f, 223f), size = Size(232f, 66f), cornerRadius = r)
-            drawRoundRect(e, topLeft = Offset(104f, 342f), size = Size(296f, 66f), cornerRadius = r)
+            drawRoundRect(Color(0xFFFF0033), topLeft = Offset(88f, 112f), size = Size(336f, 288f), cornerRadius = CornerRadius(64f))
             drawPath(tri, Color.White)
         }
     }
@@ -91,7 +86,7 @@ private var introDone = false
 internal fun OpeningIntro(app: AppState) {
     // Settings → Display → Opening animation, off: the page at once (it is ready under the animation anyway)
     if (introDone || app.store.settings.value.noIntro) return
-    val word = "ENHANCE"
+    val word = "EnhanceYT"
     val mark = remember { Animatable(0f) }
     val slide = remember { Animatable(0f) }
     val letters = remember { List(word.length) { Animatable(0f) } }
@@ -153,12 +148,12 @@ internal fun OpeningIntro(app: AppState) {
 @Composable
 fun Logo(modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        // Minimal header mark: the red E and play triangle on the app background, no tile or border.
+        // Header mark: the red rounded rectangle with a white play icon, no tile or border.
         Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
-            HouseMark(Modifier.size(width = 24.dp, height = 22.dp))
+            HouseMark(Modifier.size(width = 26.dp, height = 22.dp))
         }
-        Spacer(Modifier.width(6.dp))
-        Text("ENHANCE", fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = 0.8.sp,
+        Spacer(Modifier.width(8.dp))
+        Text("EnhanceYT", fontWeight = FontWeight.Bold, fontSize = 18.sp, letterSpacing = 0.2.sp,
             color = MaterialTheme.colorScheme.onSurface)
     }
 }

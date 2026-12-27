@@ -1,1 +1,1 @@
-A premium, dark video app with a classic red accent.
+A fast, dark video app with a red play logo and a clean Material 3 design.

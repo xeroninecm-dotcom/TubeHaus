@@ -59,20 +59,20 @@ class TubeApp : Application() {
             runCatching {
                 val dir = File(filesDir, "tubehaus").apply { mkdirs() }
                 File(dir, "crash.txt").writeText(
-                    "ENHANCE ${app.tubehaus.ui.VERSION} · Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL}\n" +
+                    "EnhanceYT ${app.tubehaus.ui.VERSION} · Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL}\n" +
                         "thread ${t.name}\n" + e.stackTraceToString().take(12_000),
                 )
             }
             before?.uncaughtException(t, e)
         }
-        // new video notifications, also while ENHANCE is closed (not on a TV)
+        // new video notifications, also while EnhanceYT is closed (not on a TV)
         if (!platform.tv) runCatching { UploadAlerts.schedule(this) }
     }
 }
 
 val Context.tube: TubeApp get() = applicationContext as TubeApp
 
-/** the release key's certificate (ENHANCE-release-*.apk); ENHANCE-*.apk is signed with a debug key */
+/** the release key's certificate (EnhanceYT-release-*.apk); EnhanceYT-*.apk is signed with a debug key */
 private const val RELEASE_KEY_SHA256 = "2d827d6ab148e56e3b45d6b84ec6e7cf8e36a4c6bb90babbb994f2fb7dfea595"
 
 class AndroidPlatform(private val app: Application) : Platform {
@@ -231,7 +231,7 @@ class AndroidPlatform(private val app: Application) : Platform {
             app.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)
     override fun startPip() { activity?.startPip() }
 
-    /** a saved part of a video (#650): into Movies/ENHANCE with MediaStore, where the gallery and other apps see it */
+    /** a saved part of a video (#650): into Movies/EnhanceYT with MediaStore, where the gallery and other apps see it */
     override fun keepClip(path: String): String? {
         if (Build.VERSION.SDK_INT < 29) { mediaChanged(path); return path }
         val src = java.io.File(path)
@@ -239,7 +239,7 @@ class AndroidPlatform(private val app: Application) : Platform {
             val values = android.content.ContentValues().apply {
                 put(android.provider.MediaStore.Video.Media.DISPLAY_NAME, src.name)
                 put(android.provider.MediaStore.Video.Media.MIME_TYPE, "video/mp4")
-                put(android.provider.MediaStore.Video.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_MOVIES + "/ENHANCE")
+                put(android.provider.MediaStore.Video.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_MOVIES + "/EnhanceYT")
                 put(android.provider.MediaStore.Video.Media.IS_PENDING, 1)   // the gallery shows it once it is whole
             }
             val r = app.contentResolver
@@ -252,17 +252,17 @@ class AndroidPlatform(private val app: Application) : Platform {
                 throw e
             }
             src.delete()
-            android.os.Environment.DIRECTORY_MOVIES + "/ENHANCE/" + src.name
+            android.os.Environment.DIRECTORY_MOVIES + "/EnhanceYT/" + src.name
         }.getOrNull() ?: path.also { mediaChanged(it) }
     }
 
-    /** the Screenshot button: into Pictures/ENHANCE with MediaStore (no permission needed on Android 10+), and the clipboard */
+    /** the Screenshot button: into Pictures/EnhanceYT with MediaStore (no permission needed on Android 10+), and the clipboard */
     override fun saveScreenshot(png: String, name: String): String? = runCatching {
         if (Build.VERSION.SDK_INT < 29) return null
         val values = android.content.ContentValues().apply {
             put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "$name.png")
             put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
-            put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/ENHANCE")
+            put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/EnhanceYT")
         }
         val r = app.contentResolver
         val uri = r.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return null
@@ -346,7 +346,7 @@ class AndroidPlatform(private val app: Application) : Platform {
         Thread {
             val ok = runCatching {
                 val dir = File(app.cacheDir, "updates").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
-                val apk = File(dir, "ENHANCE.apk")
+                val apk = File(dir, "EnhanceYT.apk")
                 Net.client.newCall(Request.Builder().url(url).build()).execute().use { r ->
                     require(r.isSuccessful) { "HTTP ${r.code}" }
                     val body = r.body ?: error("empty")

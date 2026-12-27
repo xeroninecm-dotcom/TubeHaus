@@ -285,9 +285,9 @@ fun NowPlayingScreen(app: AppState) {
                             exit = androidx.compose.animation.fadeOut(tween(Motion.SHORT)) + androidx.compose.animation.slideOutVertically(tween(Motion.SHORT)) { -it }) {
                             NowStickyBar(app, s, tone) { scope.launch { scroll.animateScrollTo(0) } }
                         }
-                    } else Column(Modifier.fillMaxSize().then(if (tab == 1) Modifier.background(tone) else Modifier).statusBarsPadding().navigationBarsPadding()) {
+                    } else Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding().navigationBarsPadding()) {
                         PanelTop(app, s) { panel = false }
-                        Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp)) { if (tab == 0) QueuePanel(app) else LyricsPanel(app, s, tone) }
+                        Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp)) { if (tab == 0) QueuePanel(app) else LyricsPanel(app, s) }
                         // the lyrics opened up: the seek bar and the play button stay under them
                         if (tab == 1) Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
@@ -303,12 +303,11 @@ fun NowPlayingScreen(app: AppState) {
     }
 }
 
-/** the page's colour: a quiet tint of the cover at the top, easing into the black background */
+/** the page's colour: one solid dark tone, a quiet hint of the cover colour, no gradient */
 @Composable
 private fun NowBackdrop(tone: Color) {
     val bg = MaterialTheme.colorScheme.background
-    val top = androidx.compose.ui.graphics.lerp(tone, bg, 0.3f)
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to top, 0.5f to androidx.compose.ui.graphics.lerp(top, bg, 0.7f), 1f to bg)))
+    Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.lerp(tone, bg, 0.88f)))
 }
 
 /** the top of the opened lyrics or queue: down puts them away; the song in the middle */
@@ -329,7 +328,7 @@ private fun PanelTop(app: AppState, s: Song, close: () -> Unit) {
 private fun NowStickyBar(app: AppState, s: Song, tone: Color, up: () -> Unit) {
     val st by app.player.state.calmState()
     val liked = rememberSongLiked(app, s.id)
-    Column(Modifier.fillMaxWidth().background(tone).clickable(onClick = up).statusBarsPadding()) {
+    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable(onClick = up).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(s.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -397,20 +396,19 @@ private fun LyricsCard(app: AppState, s: Song, tone: Color, open: () -> Unit) {
     val clock = rememberLyricsClock(app, smooth = false)
     val cur by remember(f, clock) { androidx.compose.runtime.derivedStateOf { if (!f.synced) -1 else clock().let { t -> f.lines.indexOfLast { it.ms <= t + 150 } } } }
     val from = (cur - 1).coerceAtLeast(0).coerceAtMost((f.lines.size - 6).coerceAtLeast(0))
-    val face = androidx.compose.ui.graphics.lerp(tone, Color.White, 0.1f)
-    val dim = androidx.compose.ui.graphics.lerp(tone, Color.White, 0.55f)
-    Column(Modifier.fillMaxWidth().clip(Round(16.dp)).background(face).clickable(onClick = open).padding(20.dp)) {
+    val c = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().clip(Round(16.dp)).background(c.surfaceContainerHigh).clickable(onClick = open).padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(tr("Lyrics"), Modifier.weight(1f), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-            Box(Modifier.size(36.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.25f)), contentAlignment = Alignment.Center) {
-                Icon(Sym.Fullscreen.outline, tr("Lyrics"), Modifier.size(20.dp), tint = Color.White)
-            }
+            Icon(Sym.Lyrics.outline, null, Modifier.size(20.dp), tint = accent)
+            Text(tr("Lyrics"), Modifier.weight(1f).padding(start = 8.dp), color = c.onSurface, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text(tr("Open"), style = MaterialTheme.typography.labelLarge, color = accent)
+            Icon(Sym.ChevronRight.outline, tr("Lyrics"), Modifier.size(20.dp), tint = accent)
         }
-        Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             for (i in from until minOf(from + 6, f.lines.size)) {
                 val lit by animateFloatAsState(if (i == cur) 1f else 0f, tween(380, easing = Motion.standard))
-                Text(f.lines[i].text.ifEmpty { "♪" }, color = androidx.compose.ui.graphics.lerp(dim, Color.White, lit),
-                    fontSize = 21.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold)
+                Text(f.lines[i].text.ifEmpty { "♪" }, color = lerp(c.onSurfaceVariant, c.onSurface, lit),
+                    fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -497,8 +495,9 @@ private fun NowTop(app: AppState, s: Song, drag: Modifier) {
     Row(Modifier.fillMaxWidth().then(drag).statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { app.back(hooks = false) }) { Icon(Sym.KeyboardArrowDown.fill, tr("Close")) }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(tr("Now playing"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(s.album.ifEmpty { s.artist }, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tr("Now playing"), style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.1.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(s.album.ifEmpty { s.artist }, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 2.dp))
         }
         Box {
             IconButton(onClick = { more = true }) { Icon(Sym.MoreVert.fill, tr("More")) }
@@ -548,13 +547,13 @@ private fun CoverGlow(s: Song) {
 @Composable
 private fun NowTabs(at: Int, pick: (Int) -> Unit) {
     val c = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().clip(Round(20.dp)).background(c.onBackground.copy(alpha = 0.07f)).padding(4.dp),
+    Row(Modifier.fillMaxWidth().clip(Round(20.dp)).background(c.surfaceContainerHigh).padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         for ((i, n) in listOf(tr("Next songs"), tr("Lyrics")).withIndex()) {
             val on = i == at
-            Box(Modifier.weight(1f).height(40.dp).clip(Round(16.dp)).background(if (on) c.background else Color.Transparent)
+            Box(Modifier.weight(1f).height(40.dp).clip(Round(16.dp)).background(if (on) c.primary else Color.Transparent)
                 .tvClickable(Round(16.dp)) { pick(i) }, contentAlignment = Alignment.Center) {
-                Text(n, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (on) c.onBackground else c.onSurfaceVariant)
+                Text(n, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (on) c.onPrimary else c.onSurfaceVariant)
             }
         }
     }
@@ -604,13 +603,13 @@ private fun SongPanel(app: AppState, s: Song, big: Boolean, cover: Modifier = Mo
             }
         } else Box(contentAlignment = Alignment.Center) {
             peek?.invoke(side)
-            SongCover(s, Modifier.size(side).then(cover), round = 24)
+            SongCover(s, Modifier.size(side).then(cover), round = 20)
         }
         if (phone) {
             // the line being sung, under the cover (Spotify's); nothing when the song has no timed lyrics
-            MiniLyricLine(app, s, "", Modifier.fillMaxWidth().padding(top = 18.dp).heightIn(min = 26.dp),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.onBackground)
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+            MiniLyricLine(app, s, "", Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 24.dp),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center), color = c.onSurface)
+            Row(Modifier.fillMaxWidth().padding(top = 10.dp)) {
                 if (!pb.withVideo) PillButton(tr("Watch video"), Sym.MusicVideo.outline, height = 34.dp) { pb.showVideo() }
                 else PillButton(tr("Back to music"), Sym.Album.outline, height = 34.dp) { pb.hideVideo() }
             }
@@ -845,7 +844,7 @@ private fun LyricsPanel(app: AppState, s: Song, tone: Color? = null) {
                 val shift = app.store.settings.state.collectAsState().value.lyricsShift.toLong()
                 val clock = rememberLyricsClock(app)
                 SyncedLyrics(f.lines, clock, { app.player.seekTo((it - shift).coerceAtLeast(0)) }, tr(if (f.youTube) "Lyrics from YouTube Music" else "Lyrics come from LRCLIB"), Modifier.fillMaxSize(), app.store.settings.value.lyricsAt,
-                    flat = tone?.let { androidx.compose.ui.graphics.lerp(it, Color.White, 0.62f) })
+                    flat = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
             val list = rememberLazyListState()
             val cur = if (!f.synced) -1 else f.lines.indexOfLast { it.ms <= st.positionMs + 300 }
@@ -861,22 +860,22 @@ private fun LyricsPanel(app: AppState, s: Song, tone: Color? = null) {
                 else list.animateScrollToItem((cur - 2).coerceAtLeast(0))
             }
             val c = MaterialTheme.colorScheme
-            LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 200.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 44.dp, bottom = 200.dp)) {
                 itemsIndexed(f.lines) { i, l ->
                     val lit by animateFloatAsState(if (i == cur) 1f else 0f, tween(380, easing = Motion.standard))
                     val dim = c.onSurfaceVariant.copy(alpha = if (i < cur) 0.45f else 0.7f)
                     Text(
                         l.text.ifEmpty { "♪" },
                         Modifier.fillMaxWidth().then(if (f.synced) Modifier.tvClickable(Round(8.dp)) { readAt = 0L; app.player.seekTo(l.ms) } else Modifier)
-                            .padding(vertical = if (f.synced) 7.dp else 2.dp, horizontal = 4.dp)
+                            .padding(vertical = if (f.synced) 7.dp else 5.dp, horizontal = 4.dp)
                             .graphicsLayer {
                                 val k = 1f + 0.06f * lit
                                 scaleX = k; scaleY = k
                                 transformOrigin = TransformOrigin(0f, 0.5f)
                             },
-                        style = if (f.synced) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge,
-                        fontWeight = if (f.synced) FontWeight.Bold else null,
-                        color = if (!f.synced) c.onBackground else lerp(dim, c.onBackground, lit),
+                        style = if (f.synced) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, lineHeight = 28.sp),
+                        fontWeight = if (f.synced) FontWeight.Bold else FontWeight.Normal,
+                        color = if (!f.synced) c.onBackground.copy(alpha = 0.88f) else lerp(dim, c.onBackground, lit),
                     )
                 }
                 item {

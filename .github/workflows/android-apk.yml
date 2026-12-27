@@ -1,18 +1,15 @@
 name: Build Android APK
 
+# Manual only: an APK is built when you start the workflow yourself.
 on:
   workflow_dispatch:
-  push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
 
 permissions:
   contents: read
 
 jobs:
   build-apk:
-    name: Build ENHANCE APK
+    name: Build EnhanceYT release APK
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -36,13 +33,80 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
-      - name: Build release APK
+      # Release signing is required. Add these repository secrets once and keep them:
+      # KEYSTORE_B64 (base64 of the .jks), KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD.
+      # The same key then signs every build, so updates keep the same app identity.
+      - name: Check release signing secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          missing=0
+          for n in KEYSTORE_B64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!n}" ]; then echo "::error::Missing repository secret: $n"; missing=1; fi
+          done
+          if [ "$missing" != "0" ]; then
+            echo "Add the release signing secrets. A debug-signed APK is not accepted."
+            exit 1
+          fi
+
+      - name: Decode release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+
+      - name: Build signed release APK
+        env:
+          TUBEHAUS_KEYSTORE: ${{ runner.temp }}/release.jks
+          TUBEHAUS_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          TUBEHAUS_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          TUBEHAUS_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew --no-daemon --stacktrace :android:assembleRelease
+
+      - name: Verify APK is release, signed and unchanged
+        run: |
+          BT="${ANDROID_HOME}/build-tools/36.0.0"
+          APK="$(ls android/build/outputs/apk/release/*.apk | head -1)"
+          echo "APK: $APK"
+          # Fails if the file was changed after signing.
+          "$BT/apksigner" verify --verbose --print-certs "$APK"
+          "$BT/aapt" dump badging "$APK" | grep -E "^package:|^sdkVersion:|^targetSdkVersion:"
+          if "$BT/aapt" dump badging "$APK" | grep -q "application-debuggable"; then
+            echo "::error::APK is debuggable. Expected a release APK."; exit 1
+          fi
+          if ! "$BT/aapt" dump badging "$APK" | grep -q "^package: name='io.enhance.app'"; then
+            echo "::error::Unexpected application ID."; exit 1
+          fi
+
+      - name: Check the signing certificate stays the same
+        env:
+          EXPECTED_CERT_SHA256: ${{ secrets.EXPECTED_CERT_SHA256 }}
+        run: |
+          BT="${ANDROID_HOME}/build-tools/36.0.0"
+          APK="$(ls android/build/outputs/apk/release/*.apk | head -1)"
+          GOT="$("$BT/apksigner" verify --print-certs "$APK" | awk -F= '/certificate SHA-256 digest/{print $2; exit}')"
+          GOT="$(echo "$GOT" | tr 'A-F' 'a-f')"
+          echo "Signing certificate SHA-256: $GOT"
+          if [ -n "$EXPECTED_CERT_SHA256" ]; then
+            WANT="$(echo "$EXPECTED_CERT_SHA256" | tr 'A-F' 'a-f')"
+            if [ "$GOT" != "$WANT" ]; then
+              echo "::error::The signing key changed. Use the same release key for every update."; exit 1
+            fi
+          fi
+
+      - name: Name APK and write checksum
+        run: |
+          mkdir -p out
+          APK="$(ls android/build/outputs/apk/release/*.apk | head -1)"
+          cp "$APK" "out/EnhanceYT-${GITHUB_REF_NAME//\//-}.apk"
+          (cd out && sha256sum *.apk > SHA256SUMS.txt)
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ENHANCE-Android-APK
-          path: android/build/outputs/apk/release/*.apk
+          name: EnhanceYT-Android-APK
+          path: out/*
           if-no-files-found: error
           retention-days: 14

@@ -1,4 +1,13 @@
-TubeHaus is a YouTube client that needs no Google account and keeps what you watch on your phone.
+EnhanceYT is a fast, dark video client that needs no Google account and keeps what you watch on your phone.
+
+<b>Design</b>
+<ul>
+<li>Dark Material 3 look with a near-black background, solid surfaces and one red accent (#FF0033)</li>
+<li>Red rounded rectangle logo with a white play icon</li>
+<li>Transparent header and category chips that hide while you scroll down and come back when you scroll up</li>
+<li>16:9 video cards and a horizontal Shorts row on Home</li>
+<li>Bottom navigation: Home, Shorts, Subscriptions, Music and Library</li>
+</ul>
 
 <b>Watching</b>
 <ul>
@@ -13,19 +22,17 @@ TubeHaus is a YouTube client that needs no Google account and keeps what you wat
 <li>Subscriptions without an account</li>
 <li>Recommendations worked out on the device from what you watch; nothing leaves it, and you can tell it to forget a video or a channel</li>
 <li>Import subscriptions from Google Takeout (CSV), NewPipe, FreeTube or Invidious, and export them again</li>
+<li>Shorts with their own engine</li>
 </ul>
 
 <b>Calm</b>
 <ul>
-<li>Calm mode and Focus</li>
-<li>Hide Shorts, comments, related videos or thumbnails</li>
-<li>Choose what appears under the video</li>
-<li>Black (AMOLED) theme</li>
+<li>Calm mode and Focus switches</li>
+<li>No startup popups: opens straight to Home in English</li>
 </ul>
 
-<b>Optional server</b>
-TubeHaus can also connect to your own self-hosted TubeHaus server to share one library across the household.
-
-TubeHaus checks GitHub for a new version when it opens and only tells you about it; it never installs anything by itself.
-
-Not affiliated with YouTube or Google.
+<b>Private</b>
+<ul>
+<li>No account, no tracking, no ads</li>
+<li>Optional sync with your own self-hosted server</li>
+</ul>

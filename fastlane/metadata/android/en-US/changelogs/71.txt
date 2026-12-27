@@ -1,0 +1,5 @@
+- New red play logo, launcher icon, splash and in-app branding
+- Dark Material 3 palette with #FF0033 accent
+- Transparent header and chips that hide and show while scrolling
+- Horizontal Shorts row on Home
+- Removed startup language, welcome, Ko-fi and update popups

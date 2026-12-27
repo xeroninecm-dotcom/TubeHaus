@@ -152,7 +152,7 @@ internal fun FloatingPlayer(
     }
 }
 
-/** the ENHANCE Discord server (Settings → About has it too) */
+/** the EnhanceYT Discord server (Settings → About has it too) */
 const val DISCORD = "https://discord.gg/GX88xUZMgm"
 
 @Composable

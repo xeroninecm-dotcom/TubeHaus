@@ -19,19 +19,19 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// ENHANCE: a precise, dark-only Material 3 look. Pure black backgrounds, neutral gray
-// surfaces, crisp white type and one classic red accent. No tinted grays, no heavy gradients.
-val Red = Color(0xFFFF1F1F)
-/** kept for source compatibility: the accent is now ENHANCE red */
+// EnhanceYT: a precise, dark-only Material 3 look. Near-black backgrounds, neutral gray
+// surfaces, crisp white type and one red accent. No tinted grays, no heavy gradients.
+val Red = Color(0xFFFF0033)
+/** kept for source compatibility: the accent is now EnhanceYT red */
 val Blue = Red
-/** ENHANCE red: the brand accent, selection colour and progress colour */
+/** EnhanceYT red: the brand accent, selection colour and progress colour */
 val Teal = Red
 /** lighter red for links and highlighted text on black */
 val EnhanceTurquoiseBright = Color(0xFFFF8A80)
 /** text and icons placed on a red fill */
 val OnEnhance = Color(0xFFFFFFFF)
 
-/** the accent of "you are here", switches that are on, and progress: always ENHANCE red */
+/** the accent of "you are here", switches that are on, and progress: always EnhanceYT red */
 val accent: Color
     @Composable @ReadOnlyComposable get() = Teal
 
@@ -43,27 +43,27 @@ val linkBlue: Color
 val accentSoft: Color
     @Composable @ReadOnlyComposable get() = Teal.copy(alpha = 0.16f)
 
-/** kept for source compatibility with the old look selector; always the ENHANCE design */
+/** kept for source compatibility with the old look selector; always the EnhanceYT design */
 val LocalLook = androidx.compose.runtime.compositionLocalOf { 0 }
 
-// The ENHANCE palette. background/surface are true black so OLED pixels switch off;
-// the neutral gray steps separate cards without any colored cast.
+// The EnhanceYT palette: background #0B0B0B, surface #141414, elevated surface #1C1C1C,
+// accent #FF0033, primary text #FFFFFF, secondary text #AAAAAA.
 private val enhance = darkColorScheme(
     primary = Teal, onPrimary = OnEnhance,
-    primaryContainer = Color(0xFF3D0A0A), onPrimaryContainer = Color(0xFFFFDAD6),
-    secondary = EnhanceTurquoiseBright, onSecondary = Color(0xFF3A0909),
-    secondaryContainer = Color(0xFF2E1414), onSecondaryContainer = Color(0xFFFFDAD6),
-    tertiary = Color(0xFFE7BDB8), onTertiary = Color(0xFF442A27),
-    background = Color(0xFF000000), onBackground = Color(0xFFF5F5F5),
-    surface = Color(0xFF000000), onSurface = Color(0xFFF5F5F5),
-    surfaceVariant = Color(0xFF141414), onSurfaceVariant = Color(0xFFA6A6A6),
-    surfaceContainerLowest = Color(0xFF000000), surfaceContainerLow = Color(0xFF0D0D0D),
-    surfaceContainer = Color(0xFF151515), surfaceContainerHigh = Color(0xFF1C1C1C),
+    primaryContainer = Color(0xFF3D0A14), onPrimaryContainer = Color(0xFFFFDADF),
+    secondary = EnhanceTurquoiseBright, onSecondary = Color(0xFF3A0910),
+    secondaryContainer = Color(0xFF2E1418), onSecondaryContainer = Color(0xFFFFDADF),
+    tertiary = Color(0xFFE7BDBB), onTertiary = Color(0xFF442A27),
+    background = Color(0xFF0B0B0B), onBackground = Color(0xFFFFFFFF),
+    surface = Color(0xFF141414), onSurface = Color(0xFFFFFFFF),
+    surfaceVariant = Color(0xFF1C1C1C), onSurfaceVariant = Color(0xFFAAAAAA),
+    surfaceContainerLowest = Color(0xFF0B0B0B), surfaceContainerLow = Color(0xFF101010),
+    surfaceContainer = Color(0xFF141414), surfaceContainerHigh = Color(0xFF1C1C1C),
     surfaceContainerHighest = Color(0xFF242424),
     surfaceTint = Teal,
     outline = Color(0xFF2E2E2E), outlineVariant = Color(0xFF232323),
     inverseSurface = Color(0xFFEDEDED), inverseOnSurface = Color(0xFF121212),
-    inversePrimary = Color(0xFF9E1C1C),
+    inversePrimary = Color(0xFF9E1C2A),
     error = Color(0xFFFF6B6B), onError = Color(0xFF330000),
     scrim = Color(0xFF000000),
 )
@@ -132,7 +132,7 @@ object Motion {
 fun TubeTheme(mode: Int, wallpaper: ((Boolean) -> ColorScheme?)? = null, font: FontFamily? = null, look: Int = 0, night: Int = 2,
               corners: Int = 100, content: @Composable () -> Unit) {
     (corners.coerceIn(0, 200) / 100f).let { if (Corners.k != it) Corners.k = it }
-    // ENHANCE is intentionally dark-only. Keep the existing function signature so platform
+    // EnhanceYT is intentionally dark-only. Keep the existing function signature so platform
     // entry points remain source-compatible, but never allow system appearance, wallpaper
     // colours or stored preferences to switch to light.
     val scheme = enhance

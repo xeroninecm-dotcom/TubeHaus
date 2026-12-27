@@ -70,7 +70,7 @@ sealed interface Screen {
     data object Recommended : Screen
     /** the bell: new uploads from the subscriptions since it was last opened */
     data object Notifications : Screen
-    /** what a paid YouTube plan sells and ENHANCE does for free, each with its switch */
+    /** what a paid YouTube plan sells and EnhanceYT does for free, each with its switch */
     data object Perks : Screen
 }
 
@@ -158,7 +158,7 @@ class AppState(val platform: Platform, val store: Store, private val parent: App
     /** Home leaves out subscribed channels and what was watched ("New to you", as YouTube's chip) */
     var newToYou by mutableStateOf(store.settings.value.homeStart == 2)
 
-    /** the library shared with a ENHANCE server, when one is connected in Settings */
+    /** the library shared with an EnhanceYT server, when one is connected in Settings */
     val sync: app.tubehaus.data.ServerSync by lazy { parent?.sync ?: app.tubehaus.data.ServerSync(store, scope) }
     private val watchedBusy = HashSet<String>()
 
@@ -216,15 +216,15 @@ class AppState(val platform: Platform, val store: Store, private val parent: App
             val desktopFile = when { os.startsWith("Windows") -> ".msi"; os.startsWith("Mac") -> mac; else -> null }
             // one release per version (app-v*) carries every platform's file
             // Android: the APK signed with the same key as this one, or the system refuses it
-            // ("App not installed"): ENHANCE-release-*.apk for the release key, ENHANCE-*.apk otherwise
+            // ("App not installed"): EnhanceYT-release-*.apk for the release key, EnhanceYT-*.apk otherwise
             val pick: ((String) -> Boolean)? = when {
                 platform.name != "android" -> desktopFile?.let { f -> { n: String -> n.endsWith(f) } }
-                platform.releaseKey -> { n: String -> n.startsWith("ENHANCE-release-") && n.endsWith(".apk") }
-                else -> { n: String -> n.endsWith(".apk") && !n.startsWith("ENHANCE-release-") }
+                platform.releaseKey -> { n: String -> n.startsWith("EnhanceYT-release-") && n.endsWith(".apk") }
+                else -> { n: String -> n.endsWith(".apk") && !n.startsWith("EnhanceYT-release-") }
             }
             val r = Remote.newerReleaseWhere("app-v", VERSION, pick)
             if (r != null && (now || r.version != store.settings.value.skipVersion)) update = r
-            else if (!quiet) toast(tr("ENHANCE is up to date"))
+            else if (!quiet) toast(tr("EnhanceYT is up to date"))
         }
     }
 
@@ -300,7 +300,7 @@ class AppState(val platform: Platform, val store: Store, private val parent: App
     val feed = Feed(store, platform.weak)
     val rec = Recommender(store, feed)
     val near by lazy { NearbyHub(this) }
-    /** send to TV through the connected ENHANCE server */
+    /** send to TV through the connected EnhanceYT server */
     val serverCast by lazy { ServerCast(this) }
     /** the player in use: this device's own, or a TV's while casting. Every Play goes through it, so a song waiting
      *  unloaded (#491) loads then. Made on first use, never while this is made: Android's player asks for this then */
@@ -551,7 +551,7 @@ class AppState(val platform: Platform, val store: Store, private val parent: App
         }
     }
 
-    /** a video's link to share: on the ENHANCE server the library syncs with, if there is one (as its web page does), else YouTube's */
+    /** a video's link to share: on the EnhanceYT server the library syncs with, if there is one (as its web page does), else YouTube's */
     fun videoLink(id: String): String = linkServer()?.let { "$it/watch?v=$id" } ?: "https://youtu.be/$id"
 
     /** the server the library syncs with, as links to it begin; null without one, or with YouTube's own links chosen (#714) */
@@ -605,7 +605,7 @@ class AppState(val platform: Platform, val store: Store, private val parent: App
         }
         store.settings.update { it.copy(starAsked = true) }
         scope.launch {
-            val r = snackbar.showSnackbar(tr("Enjoying ENHANCE? A star on GitHub helps others find it."), actionLabel = tr("Star"),
+            val r = snackbar.showSnackbar(tr("Enjoying EnhanceYT? A star on GitHub helps others find it."), actionLabel = tr("Star"),
                 withDismissAction = true, duration = androidx.compose.material3.SnackbarDuration.Long)
             if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) platform.openExternal("https://github.com/biolend83/tubehaus")
         }

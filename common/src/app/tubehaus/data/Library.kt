@@ -94,7 +94,7 @@ data class CustomFeed(val name: String, val prompt: String)
 @Serializable
 data class Settings(
     /** interface language, "" until chosen (then English is used) */
-    val lang: String = "",
+    val lang: String = "en",
     val region: String = "",
     /** highest video height to play, 0 = no limit: the best there is until a limit is chosen in Settings, on any
      *  connection (there is no separate one for mobile data any more: it played everything at 480p there, #644) */

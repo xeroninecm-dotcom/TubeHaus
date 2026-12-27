@@ -208,7 +208,7 @@ fun MusicScreen(app: AppState, searchPage: Boolean = false) {
                     trailing = { IconButton(onClick = { submit(q) }) { Icon(Sym.Search.outline, tr("Search")) } },
                 )
             }
-            if (term.isNotEmpty() || searchPage) box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            if (term.isNotEmpty() || searchPage) box(Modifier.padding(top = LocalFeedTopInset.current + 8.dp, bottom = 8.dp).padding(horizontal = 16.dp))
             when {
                 term.isEmpty() && searchPage -> RecentMusicSearches(md.searches) { submit(it) }
                 term.isEmpty() -> MusicHome(app, md.recent.map { it.song() }, md.opened.map { it.card() }, md.searches,
@@ -365,22 +365,28 @@ private fun MusicHome(app: AppState, recent: List<Song>, opened: List<MusicCard>
         in 12..17 -> tr("Afternoon music")
         else -> tr("Music for tonight")
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = LocalFeedTopInset.current, bottom = 32.dp)) {
         // the greeting and the search box: side by side on a wide screen, one over the other on a phone
         item {
             val greet: @Composable () -> Unit = {
                 Column {
-                    Text(tr("Music"), color = accent, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, letterSpacing = 0.4.sp)
-                    Text(hello, fontSize = if (phone) 28.sp else 36.sp, lineHeight = if (phone) 32.sp else 40.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-1).sp,
-                        modifier = Modifier.padding(top = 4.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(accent))
+                        Text("EnhanceYT Music", Modifier.padding(start = 7.dp), color = accent,
+                            fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.1.sp)
+                    }
+                    Text(hello, fontSize = if (phone) 30.sp else 38.sp, lineHeight = if (phone) 36.sp else 44.sp,
+                        fontWeight = FontWeight.Bold, letterSpacing = (-0.6).sp, modifier = Modifier.padding(top = 8.dp))
+                    Text(tr("Songs, albums and lyrics, picked for you"), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                 }
             }
             // a narrow window is a phone here too: side by side, the greeting would wrap under the box
-            androidx.compose.foundation.layout.BoxWithConstraints { val narrow = phone || maxWidth < 640.dp
-            if (narrow) Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp)) {
+            androidx.compose.foundation.layout.BoxWithConstraints { val narrow = phone || maxWidth < 660.dp
+            if (narrow) Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 12.dp)) {
                 greet()
-                box(Modifier.fillMaxWidth().padding(top = 14.dp))
-            } else Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 14.dp), verticalAlignment = Alignment.Bottom) {
+                box(Modifier.fillMaxWidth().padding(top = 16.dp))
+            } else Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 16.dp), verticalAlignment = Alignment.Bottom) {
                 Box(Modifier.weight(1f)) { greet() }
                 box(Modifier.widthIn(max = 520.dp).weight(1f))
             }
@@ -438,9 +444,9 @@ private fun MusicHome(app: AppState, recent: List<Song>, opened: List<MusicCard>
 /** a section's heading with a quiet note after it (a count, "based on ...") and buttons at the end */
 @Composable
 private fun HomeSection(title: String, note: String = "", end: (@Composable () -> Unit)? = null) {
-    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
-            Text(title, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.4).sp, maxLines = 1)
+            Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp, maxLines = 1)
             if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp, bottom = 2.dp))
         }

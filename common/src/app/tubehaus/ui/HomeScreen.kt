@@ -196,7 +196,7 @@ fun HomeScreen(app: AppState) {
     }
 }
 
-/** ENHANCE's own greeting at the top of Home: a red brand mark, the hour and a short line. */
+/** EnhanceYT's own greeting at the top of Home: a red brand mark, the hour and a short line. */
 @Composable
 private fun HomeGreeting() {
     val hello = when (app.tubehaus.engine.Sys.hour()) {
@@ -209,7 +209,7 @@ private fun HomeGreeting() {
     Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(6.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Teal))
-            Text("ENHANCE", color = Teal, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp,
+            Text("EnhanceYT", color = Teal, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp,
                 modifier = Modifier.padding(start = 7.dp))
         }
         Text(hello, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,
@@ -424,7 +424,7 @@ fun Welcome(app: AppState) {
                 "NewPipe" to tr("Subscriptions → ⋮ → Export to → File"),
                 "FreeTube" to tr("Settings → Data settings → Export subscriptions"),
                 "Invidious" to tr("Settings → Import/Export → Export subscriptions"),
-                "ENHANCE · OPML" to tr("a ENHANCE backup, or any feed reader's OPML"),
+                "EnhanceYT · OPML" to tr("an EnhanceYT backup, or any feed reader's OPML"),
             )) {
                 Column(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp)

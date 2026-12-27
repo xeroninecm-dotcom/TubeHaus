@@ -113,6 +113,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
 import coil3.disk.DiskCache
@@ -120,6 +121,8 @@ import coil3.request.crossfade
 
 /** true on a phone-sized touch screen: the bottom bar, edge-to-edge cards; false on tablets and desktops */
 val LocalCompact = compositionLocalOf { true }
+/** room a feed list leaves at the top so its first card starts below the transparent overlay header */
+val LocalFeedTopInset = androidx.compose.runtime.compositionLocalOf { 0.dp }
 /** an unfolded foldable (or another small wide touch screen): wider than a phone, far smaller than an iPad (#319) */
 val LocalMid = compositionLocalOf { false }
 
@@ -198,8 +201,6 @@ fun App(app: AppState) {
                                 else Density(d.density, d.fontScale * settings.textScale),
                         ) {
                             BetaGate { when {
-                                settings.lang.isEmpty() -> LanguagePicker(app)
-                                !settings.welcomed && app.store.lib.value.subs.isEmpty() -> Welcome(app)
                                 app.pip -> Box(Modifier.fillMaxSize().background(Color.Black)) {
                                     app.player.View(Modifier.fillMaxSize())
                                 }
@@ -211,7 +212,6 @@ fun App(app: AppState) {
                                 app.fullscreen && app.current is Screen.Watch -> FullscreenWatch(app)
                                 else -> Shell(app)
                             } }
-                            OpeningIntro(app)
                             DimVeil(app)
                         }
                     }
@@ -226,8 +226,6 @@ fun App(app: AppState) {
                     if (!app.extra) LaunchedEffect(Unit) {
                         app.fillSubInfo()
                         app.sync.refreshSoon()
-                        app.whatsNewAfterUpdate()
-                        app.inviteToDiscordSoon()
                         // at start, and every hour for a window left open (Android also asks each time
                         // the app comes back to the front: MainActivity.onStart)
                         while (true) { app.checkForUpdates(); kotlinx.coroutines.delay(3_600_000) }
@@ -244,12 +242,8 @@ fun App(app: AppState) {
                     if (app.chaptersOpen) ChaptersSheet(app) { app.chaptersOpen = false }
                     if (app.casting.picking) CastDialog(app)
                     app.whatsNew?.let { WhatsNewDialog(app, it) }
-                    // first thing on opening (after the first-run pages), then once a month
-                    var kofi by remember { mutableStateOf(kofiDue(settings)) }
-                    if (kofi && app.whatsNew == null && app.update == null) KofiDialog(app) { kofi = false }
                     app.reminder?.let { ReminderDialog(app, it) }
                     app.importAsk?.let { ImportAskDialog(it) }
-                    if (app.discord) DiscordDialog(app)
                     app.crash?.let { CrashDialog(app, it) }
                     if (!app.extra) SmartDownloads(app)
                     if (!app.extra) SleepWatch(app)
@@ -430,6 +424,12 @@ internal fun Shell(app: AppState) {
         if (now is Screen.Shorts) app.playback.close()
     }
     val dens = LocalDensity.current
+    // Phone and tablet portrait feeds: the top bar and the chips float transparent over the page,
+    // so the feed scrolls behind them. They slide away on scroll down and come back on scroll up.
+    var overlayBarPx by remember { mutableStateOf(0) }
+    val overlayTop = showTop && !railShown && (compact || mid) &&
+        (cur.underHome() || cur == Screen.Music || cur == Screen.Library)
+    val topInset = if (overlayTop) with(dens) { overlayBarPx.toDp() } else 0.dp
     // iPhone and iPad: a swipe in from the left edge goes back, the page following the finger (iOS's own gesture)
     val edge = remember { Animatable(0f) }
     val edgeScope = rememberQuietScope()
@@ -448,9 +448,9 @@ internal fun Shell(app: AppState) {
         // Full-bleed pages draw their own backdrop behind both system bars. Without this, the
         // Scaffold's default content insets pad them below the status bar and above the
         // navigation bar, which leaves a separate dark strip at the screen edges.
-        contentWindowInsets = if (cur is Screen.NowPlaying || cur is Screen.Shorts) androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0)
+        contentWindowInsets = if (cur is Screen.NowPlaying || cur is Screen.Shorts || overlayTop) androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0)
             else androidx.compose.material3.ScaffoldDefaults.contentWindowInsets,
-        topBar = { if (showTop) Box(Modifier.clipToBounds().layout { m, c ->
+        topBar = { if (showTop && !overlayTop) Box(Modifier.clipToBounds().layout { m, c ->
             val p = m.measure(c)
             topScroll.state.heightOffsetLimit = -p.height.toFloat()
             val h = slidingBarHeight(p.height, topScroll.state.heightOffset)
@@ -482,9 +482,11 @@ internal fun Shell(app: AppState) {
         },
         snackbarHost = { ToastHost(app.snackbar) },
     ) { pad ->
+        CompositionLocalProvider(LocalFeedTopInset provides topInset) {
         // the bars' room counts as already given: a bottom search box with imePadding rises by the keyboard's height
         // minus the tab bar under it, not by the whole keyboard on top of the tab bar (an empty gap above the keyboard)
-        Row(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad).let { if (autoHide && cur !is Screen.Shorts) it.nestedScroll(navScroll).nestedScroll(topScroll.nestedScrollConnection) else it }) {
+        val innerPad = if (overlayTop) androidx.compose.foundation.layout.PaddingValues(bottom = pad.calculateBottomPadding()) else pad
+        Row(Modifier.fillMaxSize().padding(innerPad).consumeWindowInsets(pad).let { if (autoHide && cur !is Screen.Shorts) it.nestedScroll(navScroll).nestedScroll(topScroll.nestedScrollConnection) else it }) {
             // tablets: the side rail steps aside while watching, so the video gets the room
             if (guideShown) DeskGuide(app, cur, root, tabs(app, phone = false))
             else if (railShown) AnimatedVisibility(navShown || !autoHide, enter = expandHorizontally(), exit = shrinkHorizontally()) {
@@ -612,7 +614,17 @@ internal fun Shell(app: AppState) {
               }
             }
         }
+        }
     }
+    // Transparent overlay header for the phone/tablet feeds: drawn over the page, transparent
+    // background, and it slides up out of view as the page scrolls down.
+    if (overlayTop) Box(Modifier.align(Alignment.TopCenter).zIndex(1f).fillMaxWidth().clipToBounds().layout { m, c ->
+        val p = m.measure(c)
+        topScroll.state.heightOffsetLimit = -p.height.toFloat()
+        if (overlayBarPx != p.height) overlayBarPx = p.height
+        val h = slidingBarHeight(p.height, topScroll.state.heightOffset)
+        layout(p.width, p.height) { p.place(0, h - p.height) }
+    }) { TopBar(app, null, page = cur, depth = depth, tabs = !railShown) }
     if (sheet && cur !is Screen.Shorts) WatchSheet(app, expanded = now is Screen.Watch, barPx = barPx)
     if (shortsOver) Box(Modifier.fillMaxSize().padding(bottom = with(dens) { barPx.toDp() })
         .then(if (swipeBack) backSwipe else Modifier).graphicsLayer { translationX = edge.value * size.width }) { ShortsScreen(app) }

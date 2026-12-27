@@ -90,7 +90,7 @@ import kotlin.math.exp
 import kotlin.math.roundToInt
 
 /*
- * The ENHANCE 1.5 home (Settings → Design → ENHANCE 1.5): a few picks large across the top, turning
+ * The EnhanceYT 1.5 home (Settings → Design → EnhanceYT 1.5): a few picks large across the top, turning
  * by themselves, with the colours of the one on show spread softly behind the page; then what you were
  * watching, rows by where the videos come from (your subscriptions, what you watched, the topics you
  * like), and the rest as boxed cards that keep coming as you scroll.
@@ -105,7 +105,13 @@ fun HomeFeed(
     // a computer: YouTube's website's home, a grid of videos with Shorts in one row across it
     if (app.desk && !app.discover) DeskFeed(app, items, loading, onEnd, header, refresh)
     else if (LocalLook.current == 3 && !app.discover && !app.platform.tv) Home2(app, items, loading, onEnd, header, refresh)
-    else ItemGrid(items, app, loading = loading, onEnd = onEnd, hero = hero, header = header, refresh = refresh)
+    else {
+        val showShorts = !app.discover && !app.platform.tv && !app.store.settings.value.hideShorts &&
+            "shorts" !in app.store.settings.value.homeHidden
+        ItemGrid(items, app, loading = loading, onEnd = onEnd, hero = hero, header = header, refresh = refresh,
+            shelf = if (showShorts) ({ ShortsShelf(app, if (LocalCompact.current) 12.dp else 24.dp) }) else null,
+            shelfAt = 3)
+    }
 }
 
 /**
@@ -402,7 +408,7 @@ internal fun rememberShortsRow(app: AppState): List<Video> {
 
 /** a row of Shorts, standing up; one opens in the player */
 @Composable
-private fun ShortsShelf(app: AppState, edge: androidx.compose.ui.unit.Dp) {
+internal fun ShortsShelf(app: AppState, edge: androidx.compose.ui.unit.Dp) {
     val s = app.store.settings.value
     if (s.hideShorts || s.calm || s.kids) return
     val list = rememberShortsRow(app)

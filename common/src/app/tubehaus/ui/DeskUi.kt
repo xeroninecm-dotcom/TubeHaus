@@ -298,7 +298,7 @@ internal fun DeskGuide(app: AppState, cur: Screen, root: Screen?, main: List<Tab
         }
         GuideLine()
         GuideItem(Sym.Settings.outline, tr("Settings"), cur == Screen.Settings || cur is Screen.SettingsPage) { app.go(Screen.Settings) }
-        Text("ENHANCE $VERSION", fontSize = 12.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(start = 12.dp, top = 16.dp))
+        Text("EnhanceYT $VERSION", fontSize = 12.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(start = 12.dp, top = 16.dp))
     }
 }
 

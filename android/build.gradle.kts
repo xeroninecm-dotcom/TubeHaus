@@ -23,7 +23,7 @@ android {
         val sabrOnly = (findProperty("sabrOnly") ?: "false").toString()
         manifestPlaceholders["sabrOnly"] = sabrOnly
         // the test build installs beside the real app: its own id and name
-        manifestPlaceholders["appLabel"] = if (sabrOnly == "true") "ENHANCE-test" else "ENHANCE"
+        manifestPlaceholders["appLabel"] = if (sabrOnly == "true") "EnhanceYT-test" else "EnhanceYT"
         if (sabrOnly == "true") applicationIdSuffix = ".test"
         // -Parm64=true: an APK for 64-bit ARM phones only (most phones; much smaller)
         if (findProperty("arm64") == "true") ndk.abiFilters += "arm64-v8a"

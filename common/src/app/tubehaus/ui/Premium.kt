@@ -505,7 +505,7 @@ private fun AppState.launchSmart(force: Boolean = false) {
 // ------------------------------------------------------------------ Your benefits
 
 /**
- * Settings → Your benefits: the things a paid YouTube plan sells, which ENHANCE does for free, each
+ * Settings → Your benefits: the things a paid YouTube plan sells, which EnhanceYT does for free, each
  * with its switch or the way to it. Nothing here needs an account.
  */
 @Composable

@@ -319,7 +319,7 @@ class CarLibrary(private val ctx: Context) : MediaLibrarySession.Callback {
             putInt(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_BROWSABLE, MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM)
             putInt(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_PLAYABLE, MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM)
         }
-        return Futures.immediateFuture(LibraryResult.ofItem(folder(ROOT, "ENHANCE"), LibraryParams.Builder().setExtras(extras).build()))
+        return Futures.immediateFuture(LibraryResult.ofItem(folder(ROOT, "EnhanceYT"), LibraryParams.Builder().setExtras(extras).build()))
     }
 
     override fun onGetItem(session: MediaLibrarySession, browser: MediaSession.ControllerInfo, mediaId: String): ListenableFuture<LibraryResult<MediaItem>> {
@@ -435,7 +435,7 @@ class CarLibrary(private val ctx: Context) : MediaLibrarySession.Callback {
         }
     }
 
-    /** "Hey Google, play … on ENHANCE": routes voice intents across music, playlists, albums, artists, and videos */
+    /** "Hey Google, play … on EnhanceYT": routes voice intents across music, playlists, albums, artists, and videos */
     override fun onAddMediaItems(session: MediaSession, controller: MediaSession.ControllerInfo, mediaItems: List<MediaItem>): ListenableFuture<List<MediaItem>> {
         val meta = mediaItems.firstOrNull()?.requestMetadata
         val ex = meta?.extras
